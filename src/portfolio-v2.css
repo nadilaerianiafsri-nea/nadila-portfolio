@@ -60,3 +60,22 @@
   .v2-project-placeholder{min-height:235px;}
 }
 @media(max-width:440px){.v2-evidence-image img{height:180px;}.v2-project-placeholder{padding:24px;}.v2-section .work-heading h2{font-size:40px;}.v2-email{font-size:14px;}}
+
+/* Project screenshot gallery: retain the existing editorial card design. */
+.project-card--gallery .browser-shell { max-height:none; }
+.project-card--gallery .browser-shell > img { display:block; width:100%; max-height:220px; object-fit:contain; background:#fff; }
+.v2-gallery-controls { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; flex-shrink:0; border-bottom:1px solid var(--line); }
+.v2-gallery-controls button,.v2-gallery-fallback { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:9px 12px; border:1px solid var(--line); background:var(--paper,#fcfbf7); color:var(--ink,#242721); font:inherit; font-size:12px; cursor:pointer; }
+.v2-gallery-controls button:hover,.v2-gallery-fallback:hover { color:var(--green); border-color:var(--green); }
+.v2-gallery-controls button:focus-visible,.v2-gallery-fallback:focus-visible { outline:2px solid var(--green); outline-offset:3px; }
+.v2-gallery-count { font-size:12px; font-variant-numeric:tabular-nums; color:var(--green); white-space:nowrap; }
+.v2-gallery-fallback { align-self:flex-start; }
+.image-dialog { max-height:calc(100dvh - 52px); overflow:auto; }
+.image-dialog-header,.image-dialog-bottom { flex-shrink:0; }
+.image-dialog-image { min-height:0; }
+@media(max-width:720px){
+  .project-card--gallery .browser-shell > img { max-height:190px; }
+  .image-dialog { max-height:calc(100dvh - 20px); }
+  .v2-gallery-controls { gap:6px; }
+  .v2-gallery-controls button { padding:8px; font-size:11px; }
+}
