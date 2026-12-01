@@ -132,3 +132,47 @@
   .project-card, .project-image-action .browser-shell, .project-card--gallery .preview-label,
   .v2-gallery-controls button, .v2-gallery-fallback, .image-dialog .close-btn { transition:none !important; animation:none !important; transform:none !important; }
 }
+
+
+/* Revision 05: contact marks, source links and Scratch documentation. */
+.v2-contact-link { min-width:0; gap:12px; cursor:pointer; }
+.v2-contact-label { display:flex; align-items:center; gap:12px; min-width:0; flex:1; }
+.v2-contact-label > span { min-width:0; overflow-wrap:anywhere; text-underline-offset:4px; }
+.v2-contact-icon { width:19px; height:19px; flex:0 0 19px; }
+.v2-contact-link > svg { flex-shrink:0; }
+.v2-evidence-links { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:16px; }
+.v2-evidence-links .project-visit { margin-top:0; }
+.v2-evidence-body .project-visit, .v2-links .project-visit { max-width:100%; white-space:normal; overflow-wrap:anywhere; cursor:pointer; text-underline-offset:4px; }
+.v2-evidence-body .project-visit svg, .v2-links .project-visit svg { flex-shrink:0; }
+.v2-evidence-card { transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease; }
+.v2-evidence-image { cursor:pointer; transition:background-color .2s ease; }
+.v2-evidence-image span { transition:color .2s ease,transform .2s ease,background-color .2s ease; padding:7px 10px; }
+.v2-contact-link:focus-visible, .v2-evidence-body .project-visit:focus-visible, .v2-links .project-visit:focus-visible, .v2-evidence-image:focus-visible { outline:2px solid var(--coral); outline-offset:3px; }
+.v2-evidence-card:focus-within { border-color:var(--green); }
+@media (hover:hover) and (pointer:fine) {
+  .v2-contact-link:hover .v2-contact-label > span { text-decoration:underline; }
+  .v2-evidence-body .project-visit:hover, .v2-links .project-visit:hover { color:var(--coral); text-decoration:underline; }
+  .v2-evidence-card:hover { transform:translateY(-4px); border-color:var(--green); box-shadow:0 10px 42px #4f56401a; }
+  .v2-evidence-image:hover { background:var(--soft); }
+  .v2-evidence-image:hover span { transform:scale(1.035); background:var(--green); color:var(--paper); }
+}
+.v2-evidence-image:active span { transform:scale(.97); background:var(--green); color:var(--paper); }
+@media (max-width:720px) {
+  .v2-contact-link { min-height:44px; }
+  .v2-evidence-links { gap:4px; }
+  .v2-evidence-links .project-visit, .v2-links .project-visit { min-height:44px; }
+  .v2-contact-label { gap:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .v2-evidence-card,.v2-evidence-image,.v2-evidence-image span,.v2-contact-link { transition:none !important; animation:none !important; transform:none !important; }
+}
+
+/* Community documentation: matching thumbnails, original image in preview. */
+#community .v2-evidence-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
