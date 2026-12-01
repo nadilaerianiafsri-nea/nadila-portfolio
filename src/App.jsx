@@ -6,7 +6,6 @@ const PROJECT_IMAGE_ROOT = `${IMAGE_ROOT}ProjectFoto/`;
 const LINKEDIN = 'https://www.linkedin.com/in/nadila-eriani-afsri-a661a6403/';
 const GITHUB = 'https://github.com/NadilaEriani';
 const EMAIL = 'nadilaerianiafsri@gmail.com';
-const PHONE = '+6285111380965';
 // Enable only after adding a reviewed, public-safe PDF to public/documents/.
 const CV_FILE = ''; // e.g. 'nadila-cv.pdf'
 const CV_URL = CV_FILE ? `${BASE}documents/${CV_FILE}` : null;
@@ -154,7 +153,7 @@ export default function App(){
       <EvidenceSection id="achievements" mark={t.rightsEyebrow} title={t.rightsTitle} intro={t.rightsIntro} items={RIGHTS} t={t} lang={lang} onPreview={setPreview} rights/>
       <EvidenceSection id="awards" mark={t.awardsEyebrow} title={t.awardsTitle} intro={t.awardsIntro} items={AWARDS} t={t} lang={lang} onPreview={setPreview}/>
       <EvidenceSection id="community" mark={t.communityEyebrow} title={t.communityTitle} intro={t.communityIntro} items={COMMUNITY} t={t} lang={lang} onPreview={setPreview} community/>
-      <section className="contact-section" id="contact" aria-labelledby="contact-title"><div className="shell contact-layout"><div><SectionMark>{t.contactEyebrow}</SectionMark><h2 id="contact-title">{t.contactA}<br/><em>{t.contactB}</em></h2></div><div className="contact-right"><p>{t.contactText}</p><External href={LINKEDIN} className="contact-big-link">{t.contactLink}</External><External href={GITHUB} className="contact-big-link">GitHub</External><a href={`mailto:${EMAIL}`} className="contact-big-link v2-email">{EMAIL}<Arrow diagonal size={22}/></a><a href={`tel:${PHONE}`} className="contact-big-link v2-email">{PHONE}<Arrow diagonal size={22}/></a>{CV_URL && <a className="contact-big-link" href={CV_URL} download>{t.cv}<Arrow diagonal size={22}/></a>}</div></div></section>
+      <section className="contact-section" id="contact" aria-labelledby="contact-title"><div className="shell contact-layout"><div><SectionMark>{t.contactEyebrow}</SectionMark><h2 id="contact-title">{t.contactA}<br/><em>{t.contactB}</em></h2></div><div className="contact-right"><p>{t.contactText}</p><External href={LINKEDIN} className="contact-big-link">{t.contactLink}</External><External href={GITHUB} className="contact-big-link">GitHub</External><a href={`mailto:${EMAIL}`} className="contact-big-link v2-email">{EMAIL}<Arrow diagonal size={22}/></a>{CV_URL && <a className="contact-big-link" href={CV_URL} download>{t.cv}<Arrow diagonal size={22}/></a>}</div></div></section>
     </main><footer className="footer shell"><span>© {new Date().getFullYear()} Nadila Eriani Afsri</span><span>{t.footerNote}</span><a href="#top">{t.backTop}<Arrow diagonal size={13}/></a></footer>
     {preview && <ImagePreview key={preview.image} preview={preview} t={t} onClose={closePreview}/>}
   </>;
