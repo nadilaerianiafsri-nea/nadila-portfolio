@@ -29,6 +29,7 @@ const DOCUMENT_PREVIEW_ROOT = `${BASE}certificate/previews/`;
 const LINKEDIN = 'https://www.linkedin.com/in/nadila-eriani-afsri-a661a6403/';
 const GITHUB = 'https://github.com/NadilaEriani';
 const EMAIL = 'nadilaerianiafsri@gmail.com';
+const CONTACT_ENDPOINT = 'https://formspree.io/f/mvkaevye';
 // Public CV: keep the reviewed PDF at public/cv/nadila-cv.pdf.
 const CV_FILE = 'nadila-cv.pdf';
 const WHATSAPP_URL = ''; // Set to an approved https://wa.me/... link.
@@ -610,33 +611,33 @@ function ContactForm({lang,onSuccess}){
     event.preventDefault();if(busy.current||status==='success')return;
     const form=event.currentTarget;
     if(!form.reportValidity())return;
-    // Real submissions are restricted to the production Netlify site. Local Vite
-    // and GitHub Pages are static previews, not the Netlify Forms backend.
-    if(!import.meta.env.PROD||window.location.hostname!=='nadila-portfolio.netlify.app'){setStatus('unavailable');return;}
     busy.current=true;setStatus('sending');
     const request=new AbortController();controller.current=request;
     requestTimer.current=window.setTimeout(()=>request.abort(),20000);
     try{
-      const endpoint=`${BASE}contact-form.html`;
-      const blueprint=await fetch(endpoint,{cache:'no-store',signal:request.signal});
-      if(!blueprint.ok)throw new Error(`Form definition HTTP ${blueprint.status}`);
-      const detected=new DOMParser().parseFromString(await blueprint.text(),'text/html').querySelector('form[name="portfolio-contact"]');
-      if(!detected||detected.hasAttribute('data-netlify')||detected.hasAttribute('netlify'))throw new Error('Netlify form detection has not processed the deployed form');
-      const body=new URLSearchParams(new FormData(form)).toString();
-      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:request.signal});
+      // Formspree accepts browser submissions independently of the hosting provider.
+      const response=await fetch(CONTACT_ENDPOINT,{
+        method:'POST',
+        headers:{Accept:'application/json'},
+        body:new FormData(form),
+        signal:request.signal,
+      });
+      if(response.status===429){setStatus('rate-limit');return;}
       if(!response.ok)throw new Error(`Submission HTTP ${response.status}`);
+      const result=await response.json();
+      if(result?.ok!==true)throw new Error('Formspree did not confirm submission');
       if(!request.signal.aborted){form.reset();setStatus('success');}
     }catch(error){console.warn('Portfolio contact:',error.message);setStatus('error');}finally{window.clearTimeout(requestTimer.current);busy.current=false;}
   };
-  return <form className="v3-contact-form" name="portfolio-contact" method="POST" aria-busy={status==='sending'} onSubmit={submit}>
-    <input type="hidden" name="form-name" value="portfolio-contact"/><div hidden><label>Leave blank<input name="bot-field" tabIndex={-1} autoComplete="off"/></label></div>
+  return <form className="v3-contact-form" name="portfolio-contact" action={CONTACT_ENDPOINT} method="POST" aria-busy={status==='sending'} onSubmit={submit}>
+    <div hidden><label>Leave blank<input name="_gotcha" tabIndex={-1} autoComplete="off"/></label></div>
     <div className="v3-form-heading"><h3>{id?'Kirim pesan.':'Send a message.'}</h3><p>{id?'Ceritakan kesempatan atau ide kolaborasi yang ingin dibahas.':'Tell me about an opportunity or an idea for collaboration.'}</p></div>
     <div className="v3-form-pair"><label>{id?'Nama':'Name'}<input name="name" autoComplete="name" required maxLength={100} placeholder={id?'Nama lengkap':'Your name'}/></label><label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"/></label></div>
     <label>{id?'Subjek':'Subject'}<select name="subject" required defaultValue=""><option value="" disabled>{id?'Pilih topik':'Choose a topic'}</option><option value="Career opportunity">{id?'Kesempatan karier':'Career opportunity'}</option><option value="Project collaboration">{id?'Kolaborasi proyek':'Project collaboration'}</option><option value="General inquiry">{id?'Pertanyaan umum':'General inquiry'}</option></select></label>
     <label>{id?'Pesan':'Message'}<textarea name="message" rows={5} required maxLength={3000} placeholder={id?'Tuliskan pesan di sini...':'Write your message here...'}/></label>
     <button className={`primary-action v3-send${status==='success'?' is-success':''}`} type="submit" disabled={status==='sending'||status==='success'}>{status==='sending'?(id?'Mengirim…':'Sending…'):status==='success'?(id?'Pesan terkirim':'Message sent'):(id?'Kirim pesan':'Send message')}{status==='sending'?<span className="v5-send-spinner" aria-hidden="true"/>:status==='success'?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>:<InterfaceIcon kind="send"/>}</button>
     <span className="v3-sr-only" role="status">{status==='success'?(id?'Pesan diterima. Form akan ditutup.':'Message accepted. The form will close.'):status==='sending'?(id?'Sedang mengirim':'Sending message'):''}</span>
-    {(status==='error'||status==='unavailable')&&<div className="v3-form-status v5-form-error" role="alert">{status==='unavailable'?(id?'Silakan kirim pesan melalui website Netlify yang sudah dipublikasikan.':'Please send your message from the published Netlify website.'):(id?'Pengiriman gagal. Coba lagi atau hubungi lewat email.':'Could not send. Please try again or contact me by email.')}</div>}
+    {(status==='error'||status==='rate-limit')&&<div className="v3-form-status v5-form-error" role="alert">{status==='rate-limit'?(id?'Batas pengiriman tercapai. Silakan coba lagi nanti.':'Submission limit reached. Please try again later.'):(id?'Pengiriman gagal. Coba lagi atau hubungi lewat email.':'Could not send. Please try again or contact me by email.')}</div>}
 
   </form>;
 }
