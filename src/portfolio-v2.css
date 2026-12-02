@@ -522,3 +522,68 @@
 }
 
 @media (prefers-reduced-motion:reduce) { .v2-document-toolbar button { transition:none !important; transform:none !important; } }
+
+/* Revision 17: image-only card triggers and compact, uniform media framing. */
+.project-card .project-image-action { flex:0 0 auto; cursor:pointer; }
+.project-card .project-image-stage,
+.v2-project-group--featured .project-card .project-image-stage {
+  width:100%; height:auto; aspect-ratio:16 / 10; padding:10px;
+  display:flex; align-items:center; justify-content:center;
+}
+.project-card .browser-shell {
+  width:100%; height:100%; max-width:none; max-height:none; min-width:0;
+  display:flex; flex-direction:column; background:var(--paper);
+}
+.project-card .browser-shell-bar { flex:0 0 auto; min-width:0; }
+.project-card .browser-shell-bar > span:nth-child(2) { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.project-card .browser-shell > img {
+  flex:1 1 0; min-height:0; width:100%; height:100%; max-height:none;
+  aspect-ratio:auto; object-fit:contain; background:var(--paper);
+}
+.project-card .project-image-action:focus-visible,
+.v2-evidence-image:focus-visible { outline:2px solid var(--green); outline-offset:-4px; }
+.v2-document-stage { height:auto; aspect-ratio:16 / 11; padding:12px; }
+.v2-document-preview, .v2-evidence-image { cursor:pointer; }
+.v2-evidence-image { padding:0; gap:0; overflow:hidden; }
+.v2-evidence-image img { display:block; width:100%; height:auto; aspect-ratio:16 / 9; object-fit:contain; transition:transform .25s ease; }
+#community .v2-evidence-image img { object-fit:cover; }
+.project-card .v2-project-placeholder { border:0; width:100%; min-height:0; aspect-ratio:16 / 10; text-align:left; }
+@media (hover:hover) and (pointer:fine) {
+  .project-card .project-image-action:hover .browser-shell { transform:scale(1.015); }
+  .v2-evidence-image:hover img { transform:scale(1.015); }
+  .v2-document-preview:hover .v2-document-stage img { transform:scale(1.015); }
+}
+/* Navigation dots are buttons with generous hit areas, not decorative bullets. */
+.v2-gallery-dots {
+  display:flex; flex:0 0 auto; align-items:center; justify-content:center;
+  flex-wrap:wrap; gap:0; min-width:0; padding:4px 0;
+}
+.v2-gallery-dot {
+  display:grid; place-items:center; width:44px; height:44px; padding:0;
+  border:0; border-radius:50%; background:transparent; cursor:pointer;
+}
+.v2-gallery-dot > span {
+  display:block; width:9px; height:9px; border-radius:50%;
+  border:1px solid var(--green); background:var(--line);
+  transition:transform .2s ease,background-color .2s ease;
+}
+.v2-gallery-dot[aria-current="true"] > span { background:var(--green); transform:scale(1.25); }
+.v2-gallery-dot:focus-visible { outline:2px solid var(--green); outline-offset:-5px; }
+@media (hover:hover) and (pointer:fine) {
+  .v2-gallery-dot:hover > span { background:var(--green); transform:scale(1.25); }
+}
+.v2-gallery-status {
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
+.v2-autoplay-hint { margin:0 0 8px; text-align:center; color:var(--secondary); font-size:11px; line-height:1.5; }
+.v2-auto-gallery { overflow:hidden; }
+.v2-auto-gallery img { animation:v2-gallery-enter .35s ease both; }
+@keyframes v2-gallery-enter { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
+@media (max-width:720px) {
+  .project-card .project-image-stage,.v2-project-group--featured .project-card .project-image-stage { padding:8px; }
+  .v2-document-stage { height:auto; aspect-ratio:16 / 11; padding:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .v2-auto-gallery img,.v2-gallery-dot > span,.v2-evidence-image img,.v2-document-stage img { animation:none !important; transition:none !important; }
+}

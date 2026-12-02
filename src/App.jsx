@@ -147,8 +147,7 @@ function ProjectCard({ project, t, lang, onPreview, index }) {
   return <article className={`project-card project-card--${project.id}${project.gallery ? " project-card--gallery" : ""}`}>
     {!failed ? <button type="button" className="project-image-action" onClick={openGallery} aria-label={`${previewLabel}: ${name}`}>
       <div className="project-image-stage"><div className="browser-shell"><div className="browser-shell-bar"><span className="browser-lights"><i/><i/><i/></span><span>{project.live ? new URL(project.live).hostname : name}</span><span className="browser-shell-dummy"/></div><img src={image} alt={name} loading="lazy" onError={()=>setFailed(true)}/></div></div>
-      <span className="preview-label">{previewLabel} <Arrow diagonal size={14}/></span>
-    </button> : <div className="v2-project-placeholder"><span>{String(index+1).padStart(2,'0')} / {t.noImage}</span><strong>{name}<i>.</i></strong><small>{project.year}</small><button type="button" className="v2-gallery-fallback" onClick={openGallery}>{previewLabel}<Arrow diagonal size={14}/></button></div>}
+    </button> : <button type="button" className="project-image-action v2-project-placeholder" onClick={openGallery} aria-label={`${previewLabel}: ${name}`}><span>{String(index+1).padStart(2,'0')} / {t.noImage}</span><strong>{name}<i>.</i></strong><small>{project.year}</small></button>}
     <div className="project-body"><div className="project-meta"><span>{String(index+1).padStart(2,'0')} / {localize(project.role,lang)}</span><span>{project.year}</span></div><h4 className="v2-project-title">{name}<span className="project-dot">.</span></h4><p>{localize(project.description,lang)}</p><div className="project-bottom">{project.stack.length>0 && <div className="project-stack" aria-label={t.nav.stack}>{project.stack.map(item=><span key={item}>{item}</span>)}</div>}<div className="v2-links"><External href={project.live}>{t.website}</External><External href={project.article}>{t.article}</External>{project.repositories?.map(repo=><External key={repo.url} href={repo.url}>{localize(repo.label,lang)}</External>)}</div></div></div>
   </article>;
 }
@@ -171,7 +170,7 @@ function EvidenceImage({file,name,t,onPreview}) {
   const [failed,setFailed] = useState(false);
   const image = `${IMAGE_ROOT}${file}`;
   if (!file || failed) return null;
-  return <button type="button" className="v2-evidence-image" aria-label={`${t.evidence}: ${name}`} onClick={()=>onPreview({name,image})}><img src={image} alt={name} loading="lazy" onError={()=>setFailed(true)}/><span>{t.evidence}<Arrow diagonal size={14}/></span></button>;
+  return <button type="button" className="v2-evidence-image" aria-label={`${t.evidence}: ${name}`} onClick={()=>onPreview({name,image})}><img src={image} alt={name} loading="lazy" onError={()=>setFailed(true)}/></button>;
 }
 function DocumentPreviewCard({documentPreview,name,t,lang,onPreview}) {
   const [failed,setFailed]=useState(false);
@@ -182,7 +181,6 @@ function DocumentPreviewCard({documentPreview,name,t,lang,onPreview}) {
     <div className="v2-document-stage">
       {failed ? <span className="v2-document-fallback">{t.imageUnavailable}</span> : <img src={`${DOCUMENT_PREVIEW_ROOT}${documentPreview.thumbnail}`} alt={name} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>}
     </div>
-    <span className="preview-label">{label}<Arrow diagonal size={14}/></span>
   </button>;
 }
 function EvidenceCard({item,t,lang,onPreview,rights=false,community=false}) {
@@ -238,8 +236,6 @@ function ProjectCaseStudy({project,t,lang}) {
 function ImagePreview({preview,t,lang,onClose}) {
   const isProject=Boolean(preview.project);
   const isDocument=Boolean(preview.document);
-  const previousLabel=isDocument?t.previousPage:t.previousImage;
-  const nextLabel=isDocument?t.nextPage:t.nextImage;
   const closeRef=useRef(null);
   const dialogRef=useRef(null);
   const touchStartRef=useRef(null);
@@ -249,10 +245,36 @@ function ImagePreview({preview,t,lang,onClose}) {
   const [index,setIndex]=useState(0);
   const [failedImage,setFailedImage]=useState(null);
   const [documentFit,setDocumentFit]=useState(true);
+  const [autoPaused,setAutoPaused]=useState(false);
+  const [reducedMotion,setReducedMotion]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [pageVisible,setPageVisible]=useState(()=>!document.hidden);
+  const canAutoPlay=isProject && count>1 && !reducedMotion;
+  const autoPlaying=canAutoPlay && !autoPaused && pageVisible;
+  useEffect(()=>{
+    const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotion=()=>setReducedMotion(media.matches);
+    const updateVisibility=()=>setPageVisible(!document.hidden);
+    media.addEventListener('change',updateMotion);
+    document.addEventListener('visibilitychange',updateVisibility);
+    return ()=>{media.removeEventListener('change',updateMotion);document.removeEventListener('visibilitychange',updateVisibility);};
+  },[]);
+  useEffect(()=>{
+    if(!autoPlaying)return;
+    const timer=window.setTimeout(()=>setIndex(current=>(current+1)%count),4000);
+    return ()=>window.clearTimeout(timer);
+  },[autoPlaying,count,index]);
   const image=images[index];
   useEffect(()=>{if(isDocument && documentScrollRef.current)documentScrollRef.current.scrollTo({top:0,left:0,behavior:'instant'});},[index,isDocument,documentFit]);
-  const move=useCallback(delta=>setIndex(current=>(current+delta+count)%count),[count]);
+  const move=useCallback(delta=>{
+    setAutoPaused(true);
+    setIndex(current=>(current+delta+count)%count);
+  },[count]);
+  const selectSlide=next=>{
+    setAutoPaused(true);
+    setIndex(next);
+  };
   const startSwipe=event=>{
+    setAutoPaused(true);
     const touch=event.touches[0];
     touchStartRef.current=count>1 && event.touches.length===1 ? {id:touch.identifier,x:touch.clientX,y:touch.clientY} : null;
   };
@@ -290,16 +312,16 @@ function ImagePreview({preview,t,lang,onClose}) {
     return ()=>{document.body.style.overflow=oldOverflow;window.removeEventListener('keydown',onKeyDown);previousFocus?.focus({preventScroll:true});};
   },[onClose,count,move]);
   return <div className="image-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
-    <div ref={dialogRef} className={`image-dialog${isProject ? " v2-case-dialog" : ""}${isDocument ? " v2-document-dialog" : ""}`} role="dialog" aria-modal="true" aria-labelledby="preview-title" aria-describedby="preview-desc">
+    <div ref={dialogRef} onWheel={()=>setAutoPaused(true)} className={`image-dialog${isProject ? " v2-case-dialog" : ""}${isDocument ? " v2-document-dialog" : ""}`} role="dialog" aria-modal="true" aria-labelledby="preview-title" aria-describedby="preview-desc">
       <div className="image-dialog-header"><div><span className="tiny-label">{isProject?CASE_LABELS[lang].title:isDocument?t.documentTitle:t.previewTitle}</span><h2 id="preview-title">{preview.name}</h2>{isProject && <p className="v2-case-meta">{localize(preview.project.role,lang)} · {preview.project.year}</p>}</div><button ref={closeRef} type="button" className="close-btn" onClick={onClose} aria-label={isDocument?t.documentClose:t.imageClose}>×</button></div>
       {isDocument && <div className="v2-document-toolbar" role="group" aria-label={t.documentPages}><button type="button" aria-pressed={documentFit} onClick={()=>setDocumentFit(true)}>{t.documentFit}</button><button type="button" aria-pressed={!documentFit} onClick={()=>setDocumentFit(false)}>{t.documentRead}</button></div>}
-      <div ref={isDocument?documentScrollRef:undefined} className={`image-dialog-image${count>1?" v2-swipe-area":""}${isDocument&&!documentFit?" v2-document-reading":""}`} onTouchStart={startSwipe} onTouchMove={trackSwipe} onTouchEnd={endSwipe} onTouchCancel={()=>{touchStartRef.current=null;}}>{failedImage===image?<p>{t.imageUnavailable}</p>:<img key={image} src={image} alt={`${preview.name} — ${isDocument?t.documentPage:t.imageCount} ${index+1}`} onError={()=>setFailedImage(image)}/>}</div>
-      {count>1 && <div className="v2-gallery-controls">
-        <button type="button" onClick={()=>move(-1)} aria-label={previousLabel}><span aria-hidden="true">←</span> <span>{previousLabel}</span></button>
-        <span className="v2-gallery-count" aria-live="polite">{isDocument?`${t.documentPage} `:""}{index+1} / {count}</span>
-        <button type="button" onClick={()=>move(1)} aria-label={nextLabel}><span>{nextLabel}</span> <span aria-hidden="true">→</span></button>
+      <div ref={isDocument?documentScrollRef:undefined} className={`image-dialog-image${count>1?" v2-swipe-area":""}${isProject&&count>1?" v2-auto-gallery":""}${isDocument&&!documentFit?" v2-document-reading":""}`} onTouchStart={startSwipe} onTouchMove={trackSwipe} onTouchEnd={endSwipe} onTouchCancel={()=>{touchStartRef.current=null;}} onClick={()=>setAutoPaused(true)}>{failedImage===image?<p>{t.imageUnavailable}</p>:<img key={image} src={image} alt={`${preview.name} — ${isDocument?t.documentPage:t.imageCount} ${index+1}`} onError={()=>setFailedImage(image)}/>}</div>
+      {count>1 && <div className="v2-gallery-dots" role="group" aria-label={isDocument?t.documentPage:t.imageCount}>
+        {images.map((file,i)=><button key={file} type="button" className="v2-gallery-dot" aria-current={i===index?'true':undefined} aria-label={`${isDocument?t.documentPage:t.imageCount} ${i+1} / ${count}${canAutoPlay ? (lang==='id'?' — pilih dan jeda putar otomatis':' — select and pause autoplay') : ''}`} title={`${isDocument?t.documentPage:t.imageCount} ${i+1} / ${count}`} onFocus={()=>setAutoPaused(true)} onClick={()=>selectSlide(i)}><span aria-hidden="true"/></button>)}
+        <span className="v2-gallery-status" aria-live={autoPlaying?'off':'polite'}>{isDocument?t.documentPage:t.imageCount} {index+1} / {count}</span>
       </div>}
       {count>1 && <p className="v2-swipe-hint">{isDocument?t.documentSwipe:t.swipeHint}</p>}
+      {canAutoPlay && !autoPaused && <p className="v2-autoplay-hint">{lang==='id'?'Berganti otomatis · Tekan gambar atau titik untuk menjeda.':'Auto-playing · Select the image or a dot to pause.'}</p>}
       <div className="image-dialog-bottom"><p id="preview-desc">{isDocument?(preview.selectedPages?t.documentSelected:t.documentDescription):t.imageDescription}</p>{!isProject && preview.href && <a href={preview.href} target="_blank" rel="noopener noreferrer">{t.website}<Arrow diagonal size={15}/></a>}</div>
       {isProject && <ProjectCaseStudy project={preview.project} t={t} lang={lang}/>}
     </div>
