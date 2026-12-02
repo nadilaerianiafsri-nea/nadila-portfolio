@@ -625,7 +625,7 @@
 
 
 /* Revision 21: GSAP ScrollTrigger enhancement, normal-flow fallback by default. */
-@media (min-width:1100px) and (min-height:780px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+@media (min-width:1000px) and (min-height:600px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .v2-scroll-enabled .v2-scroll-panel { min-width:0; }
   .v2-scroll-enabled .v2-scroll-viewport {
     width:100%; min-width:0; overflow:hidden; overflow:clip; padding:5px 0 18px;
@@ -647,4 +647,56 @@
   .v2-focus-sequence { display:grid; grid-template-columns:minmax(0,1fr); }
   .v2-focus-sequence > span { grid-area:1 / 1; }
   .v2-focus-sequence > div { grid-area:2 / 1; border-bottom:1px solid var(--line); min-width:0; }
+}
+
+/* Revision 23: visible technology cards and compact scroll tracks.
+   All technology labels remain readable and are not interactive controls. */
+.stack-list {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px; border:0;
+}
+.stack-list .stack-row {
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-content:start;
+  gap:14px 13px; padding:24px; min-width:0;
+  background:var(--paper); border:1px solid var(--line);
+  transition:border-color .25s ease,transform .25s ease;
+}
+.stack-list .stack-row h3 { padding:0; margin:0; align-self:center; overflow-wrap:anywhere; }
+.stack-list .stack-row .stack-counter { align-self:center; }
+.stack-list .stack-row .stack-tools { grid-column:1 / -1; min-width:0; display:flex; flex-wrap:wrap; gap:8px; }
+.stack-list .stack-row:last-child { grid-column:1 / -1; }
+.v2-tech-mark { width:1.25em; height:1.25em; flex:0 0 1.25em; display:block; color:var(--green); }
+.stack-tools > .v2-tech-chip, .project-stack > .v2-tech-chip {
+  display:inline-flex; align-items:center; gap:7px; max-width:100%; min-width:0;
+  overflow-wrap:anywhere; white-space:normal;
+}
+.stack-tools > .v2-tech-chip { padding:9px 11px; font-size:12px; color:var(--ink); border:1px solid var(--line); background:var(--page); }
+.project-stack > .v2-tech-chip { font-size:11px; gap:5px; }
+.v2-case-stack > .v2-tech-chip { font-size:12px; }
+@media (hover:hover) and (pointer:fine) {
+  .stack-list .stack-row:hover { border-color:var(--green); transform:translateY(-2px); }
+}
+@media (max-width:720px) {
+  .stack-list { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .stack-list .stack-row { padding:18px; gap:12px; }
+}
+@media (min-width:1000px) and (min-height:600px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .v2-scroll-enabled .v2-scroll-viewport { padding-bottom:10px; }
+  .v2-scroll-enabled .v2-project-group-heading { margin-bottom:12px; }
+  .v2-scroll-enabled .project-grid > .project-card { flex-basis:clamp(335px,33vw,440px); width:clamp(335px,33vw,440px); }
+  .v2-scroll-enabled .project-card .project-image-stage,
+  .v2-scroll-enabled.v2-project-group--featured .project-card .project-image-stage { height:clamp(135px,23vh,220px); aspect-ratio:auto; padding:8px; }
+  .v2-scroll-enabled .project-card .project-body { padding:15px 18px; }
+  .v2-scroll-enabled .project-card .v2-project-title { margin:10px 0 8px; font-size:clamp(23px,2.2vw,30px); }
+  .v2-scroll-enabled .project-card .project-body > p { margin-bottom:12px; line-height:1.6; }
+  .v2-scroll-enabled .project-card .project-bottom { margin-top:auto; padding-top:10px; gap:8px; }
+  .v2-scroll-enabled .project-stack { gap:5px; }
+  .v2-scroll-enabled .project-stack > .v2-tech-chip { padding:5px 7px; }
+  .v2-scroll-enabled .v2-links { flex-direction:row; flex-wrap:wrap; gap:8px 14px; }
+  .v2-about-pin-ready { padding-block:clamp(28px,5vh,65px); }
+  .v2-about-pin-ready .about-text { padding-top:16px; }
+  .v2-about-pin-ready .about-principles { margin-top:24px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .stack-list .stack-row { transition:none !important; transform:none !important; }
 }

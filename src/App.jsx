@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import TechnologyMark from './TechnologyMark.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -157,7 +158,7 @@ function ProjectCard({ project, t, lang, onPreview, index }) {
     {!failed ? <button type="button" className="project-image-action" onClick={openGallery} aria-label={`${previewLabel}: ${name}`}>
       <div className="project-image-stage"><div className="browser-shell"><div className="browser-shell-bar"><span className="browser-lights"><i/><i/><i/></span><span>{project.live ? new URL(project.live).hostname : name}</span><span className="browser-shell-dummy"/></div><img src={image} alt={name} loading="lazy" onError={()=>setFailed(true)}/></div></div>
     </button> : <button type="button" className="project-image-action v2-project-placeholder" onClick={openGallery} aria-label={`${previewLabel}: ${name}`}><span>{String(index+1).padStart(2,'0')} / {t.noImage}</span><strong>{name}<i>.</i></strong><small>{project.year}</small></button>}
-    <div className="project-body"><div className="project-meta"><span>{String(index+1).padStart(2,'0')} / {localize(project.role,lang)}</span><span>{project.year}</span></div><h4 className="v2-project-title">{name}<span className="project-dot">.</span></h4><p>{localize(project.description,lang)}</p><div className="project-bottom">{project.stack.length>0 && <div className="project-stack" aria-label={t.nav.stack}>{project.stack.map(item=><span key={item}>{item}</span>)}</div>}<div className="v2-links"><External href={project.live}>{t.website}</External><External href={project.article}>{t.article}</External>{project.repositories?.map(repo=><External key={repo.url} href={repo.url}>{localize(repo.label,lang)}</External>)}</div></div></div>
+    <div className="project-body"><div className="project-meta"><span>{String(index+1).padStart(2,'0')} / {localize(project.role,lang)}</span><span>{project.year}</span></div><h4 className="v2-project-title">{name}<span className="project-dot">.</span></h4><p>{localize(project.description,lang)}</p><div className="project-bottom">{project.stack.length>0 && <div className="project-stack" aria-label={t.nav.stack}>{project.stack.map(item=><span className="v2-tech-chip" key={item}><TechnologyMark name={item}/>{item}</span>)}</div>}<div className="v2-links"><External href={project.live}>{t.website}</External><External href={project.article}>{t.article}</External>{project.repositories?.map(repo=><External key={repo.url} href={repo.url}>{localize(repo.label,lang)}</External>)}</div></div></div>
   </article>;
 }
 function ProjectGroup({ id, title, intro, projects, t, lang, onPreview }) {
@@ -234,7 +235,7 @@ function ProjectCaseStudy({project,t,lang}) {
     </section>
     {project.stack.length>0 && <section className="v2-case-section" aria-labelledby="case-technologies">
       <h3 id="case-technologies">{labels.technologies}</h3>
-      <div className="project-stack v2-case-stack">{project.stack.map(item=><span key={item}>{item}</span>)}</div>
+      <div className="project-stack v2-case-stack">{project.stack.map(item=><span className="v2-tech-chip" key={item}><TechnologyMark name={item}/>{item}</span>)}</div>
     </section>}
     {(project.live || project.article || project.repositories?.length>0) && <section className="v2-case-section" aria-labelledby="case-links">
       <h3 id="case-links">{labels.links}</h3>
@@ -353,13 +354,15 @@ function usePortfolioScrollEffects(lang) {
   useLayoutEffect(()=>{
     const media=gsap.matchMedia();
     let disposed=false;
-    media.add('(min-width: 1100px) and (min-height: 780px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',()=>{
-      const cleanups=[];
+    media.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)',()=>{
       const hero=document.querySelector('.hero');
       const back=hero?.querySelector('.hero-photo-back');
       if(hero && back) {
-        gsap.to(back,{y:72,ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:0.55,invalidateOnRefresh:true}});
+        gsap.to(back,{y:120,ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:0.35,invalidateOnRefresh:true}});
       }
+    });
+    media.add('(min-width: 1000px) and (min-height: 600px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',()=>{
+      const cleanups=[];
 
       // Each existing project group has its own short horizontal track, so
       // academic projects and featured projects remain clearly separated.
@@ -407,6 +410,7 @@ function usePortfolioScrollEffects(lang) {
       const rows=focus ? Array.from(focus.querySelectorAll(':scope > div')) : [];
       if(about && focus && rows.length>1){
         focus.classList.add('v2-focus-sequence');
+        about.classList.add('v2-about-pin-ready');
         if(about.offsetHeight<=window.innerHeight-48){
           gsap.set(rows,{opacity:0,y:12});
           gsap.set(rows[0],{opacity:1,y:0});
@@ -417,13 +421,13 @@ function usePortfolioScrollEffects(lang) {
             timeline.to(row,{opacity:1,y:0,duration:0.28,ease:'power1.out'},'<');
             timeline.to(row,{opacity:1,duration:0.5});
           });
-          cleanups.push(()=>focus.classList.remove('v2-focus-sequence'));
-        }else focus.classList.remove('v2-focus-sequence');
+          cleanups.push(()=>{focus.classList.remove('v2-focus-sequence');about.classList.remove('v2-about-pin-ready');});
+        }else {focus.classList.remove('v2-focus-sequence');about.classList.remove('v2-about-pin-ready');}
       }
       return ()=>cleanups.forEach(cleanup=>cleanup());
     });
     // Pin positions depend on actual font metrics; refresh after fonts settle.
-    document.fonts?.ready.then(()=>{if(!disposed)ScrollTrigger.refresh();});
+    document.fonts?.ready.then(()=>{if(!disposed){gsap.matchMediaRefresh();ScrollTrigger.refresh();}});
     return ()=>{disposed=true;media.revert();};
   },[lang]);
 }
@@ -472,7 +476,7 @@ export default function App(){
       <section className="work-section" id="work" aria-labelledby="work-title"><div className="shell"><div className="section-heading work-heading"><div><SectionMark>{t.workEyebrow}</SectionMark><h2 id="work-title">{t.workTitleA}<br/><em>{t.workTitleB}</em></h2></div><p>{t.workIntro}</p></div><ProjectGroup id="featured" title={t.featuredTitle} intro={t.featuredIntro} projects={FEATURED_PROJECTS} t={t} lang={lang} onPreview={setPreview}/><ProjectGroup id="academic" title={t.academicTitle} intro={t.academicIntro} projects={ACADEMIC_PROJECTS} t={t} lang={lang} onPreview={setPreview}/></div></section>
       <section className="about-section shell section-padding" id="about" aria-labelledby="about-title"><div className="about-heading"><SectionMark>{t.aboutEyebrow}</SectionMark><h2 id="about-title">{t.aboutTitleA}<br/><em>{t.aboutTitleB}</em></h2></div><div className="about-text"><p className="about-lead">{t.aboutP1}</p><p>{t.aboutP2}</p><div className="about-principles"><span>{t.aboutSideTitle}</span>{t.aboutFocus.map((item,i)=><div key={i}><b>0{i+1}</b><span>{item}</span><Arrow diagonal size={14}/></div>)}</div></div></section>
       <section className="experience-section" id="experience" aria-labelledby="experience-title"><div className="shell experience-layout"><div><SectionMark>{t.experienceEyebrow}</SectionMark><h2 id="experience-title">{t.experienceTitle}</h2><p className="experience-intro">{t.experienceIntro}</p></div><div className="timeline"><article className="timeline-item"><div className="timeline-date">{t.internDate}</div><div className="timeline-content"><h3>{t.internTitle}</h3><p className="timeline-org">{t.internCompany}</p><p>{t.internDesc}</p></div></article><article className="timeline-item"><div className="timeline-date">{t.eduDate}</div><div className="timeline-content"><h3>{t.eduTitle}</h3><p className="timeline-org">{t.eduCompany}</p><p>{t.eduDesc}</p></div></article></div></div></section>
-      <section className="stack-section shell section-padding" id="stack" aria-labelledby="stack-title"><div className="stack-heading"><SectionMark>{t.stackEyebrow}</SectionMark><h2 id="stack-title">{t.stackTitle}</h2><p>{t.stackIntro}</p></div><div className="stack-list">{STACK.map((group,i)=><div className="stack-row" key={i}><span className="stack-counter">{String(i+1).padStart(2,'0')}</span><h3>{localize(group.name,lang)}</h3><div className="stack-tools">{group.items.map(item=><span key={item}>{item}</span>)}</div></div>)}</div></section>
+      <section className="stack-section shell section-padding" id="stack" aria-labelledby="stack-title"><div className="stack-heading"><SectionMark>{t.stackEyebrow}</SectionMark><h2 id="stack-title">{t.stackTitle}</h2><p>{t.stackIntro}</p></div><div className="stack-list">{STACK.map((group,i)=><div className="stack-row" key={i}><span className="stack-counter">{String(i+1).padStart(2,'0')}</span><h3>{localize(group.name,lang)}</h3><div className="stack-tools">{group.items.map(item=><span className="v2-tech-chip" key={item}><TechnologyMark name={item}/>{item}</span>)}</div></div>)}</div></section>
       <EvidenceSection id="achievements" mark={t.rightsEyebrow} title={t.rightsTitle} intro={t.rightsIntro} items={RIGHTS} t={t} lang={lang} onPreview={setPreview} rights/>
       <EvidenceSection id="awards" mark={t.awardsEyebrow} title={t.awardsTitle} intro={t.awardsIntro} items={AWARDS} t={t} lang={lang} onPreview={setPreview}/>
       <EvidenceSection id="community" mark={t.communityEyebrow} title={t.communityTitle} intro={t.communityIntro} items={COMMUNITY} t={t} lang={lang} onPreview={setPreview} community/>
