@@ -108,7 +108,7 @@
   .v2-gallery-controls button:hover,
   .v2-gallery-fallback:hover,
   .image-dialog .close-btn:hover { background:var(--green); color:var(--paper); border-color:var(--green); transform:scale(1.035); }
-  .project-card .project-visit:hover, .image-dialog-bottom a:hover { color:var(--coral); text-decoration:underline; }
+  .project-card .project-visit:hover, .image-dialog-bottom a:hover { color:var(--coral); border-bottom-color:currentColor; text-decoration:none; }
 }
 .v2-gallery-controls button:active, .v2-gallery-fallback:active, .image-dialog .close-btn:active { transform:scale(.97); background:var(--soft); color:var(--ink); }
 @media (max-width:720px) {
@@ -150,8 +150,8 @@
 .v2-contact-link:focus-visible, .v2-evidence-body .project-visit:focus-visible, .v2-links .project-visit:focus-visible, .v2-evidence-image:focus-visible { outline:2px solid var(--coral); outline-offset:3px; }
 .v2-evidence-card:focus-within { border-color:var(--green); }
 @media (hover:hover) and (pointer:fine) {
-  .v2-contact-link:hover .v2-contact-label > span { text-decoration:underline; }
-  .v2-evidence-body .project-visit:hover, .v2-links .project-visit:hover { color:var(--coral); text-decoration:underline; }
+  .v2-contact-link:hover .v2-contact-label > span { text-decoration:none; }
+  .v2-evidence-body .project-visit:hover, .v2-links .project-visit:hover { color:var(--coral); border-bottom-color:currentColor; text-decoration:none; }
   .v2-evidence-card:hover { transform:translateY(-4px); border-color:var(--green); box-shadow:0 10px 42px #4f56401a; }
   .v2-evidence-image:hover { background:var(--soft); }
   .v2-evidence-image:hover span { transform:scale(1.035); background:var(--green); color:var(--paper); }
@@ -192,39 +192,61 @@
 .v2-rights-footer .project-visit svg { flex-shrink:0; }
 .v2-rights-footer p { margin:0; color:var(--secondary); font-size:12px; line-height:1.7; }
 @media (hover:hover) and (pointer:fine) {
-  .v2-rights-footer .project-visit:hover { color:var(--coral); text-decoration:underline; }
+  .v2-rights-footer .project-visit:hover { color:var(--coral); border-bottom-color:currentColor; text-decoration:none; }
 }
 @media (max-width:720px) {
   .v2-rights-footer { margin-top:20px; padding:0 4px; }
   .v2-rights-footer .project-visit { min-height:44px; }
 }
 
-/* GitHub project link hover */
-.project-card .v2-links .project-visit[href^="https://github.com/"] {
-  border-bottom: none;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color .2s ease;
+/* Revision 09: consistent text-link feedback; never add a second underline. */
+.brand, .main-nav a, .footer a, .text-action, .project-visit,
+.contact-big-link, .image-dialog-bottom a {
+  cursor:pointer;
+  text-underline-offset:4px;
+  transition:color .2s ease, border-color .2s ease;
 }
-
-.project-card .v2-links .project-visit[href^="https://github.com/"] svg {
-  transition: transform .2s ease;
+/* Links with an existing bottom border: retain one line in every state. */
+.text-action, .project-visit, .contact-big-link, .image-dialog-bottom a,
+.v2-contact-label > span { text-decoration:none; }
+.text-action:focus-visible, .project-visit:focus-visible,
+.image-dialog-bottom a:focus-visible {
+  color:var(--coral); border-bottom-color:currentColor; text-decoration:none;
 }
-
-@media (hover: hover) {
-  .project-card .v2-links .project-visit[href^="https://github.com/"]:hover {
-    color: var(--coral);
-    text-decoration: none;
-  }
-
-  .project-card .v2-links .project-visit[href^="https://github.com/"]:hover svg {
-    transform: translate(2px, -2px);
-  }
+.contact-big-link:focus-visible {
+  color:#f1aa8d; border-bottom-color:currentColor; text-decoration:none;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .project-card .v2-links .project-visit[href^="https://github.com/"],
-  .project-card .v2-links .project-visit[href^="https://github.com/"] svg {
-    transition: none;
+.brand:focus-visible, .main-nav a:focus-visible, .footer a:focus-visible {
+  color:var(--coral); text-decoration:underline;
+}
+/* Text controls are buttons, not links; retain button feedback. */
+.language-control button, .header-contact, .mobile-menu-toggle {
+  transition:color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .text-action:hover, .project-visit:hover, .image-dialog-bottom a:hover {
+    color:var(--coral); border-bottom-color:currentColor; text-decoration:none;
   }
+  .contact-big-link:hover {
+    color:#f1aa8d; border-bottom-color:currentColor; text-decoration:none;
+  }
+  .brand:hover, .main-nav a:hover, .footer a:hover {
+    color:var(--coral); text-decoration:underline;
+  }
+  .language-control button:hover { color:var(--coral); transform:scale(1.035); }
+  .header-contact:hover { background:var(--green); transform:scale(1.035); }
+  .mobile-menu-toggle:hover { background:var(--soft); color:var(--green); border-color:var(--green); transform:scale(1.035); }
+}
+/* Mobile navigation already has a separator beneath each link. */
+@media (max-width:900px) {
+  .main-nav a:focus-visible { text-decoration:none; border-bottom-color:currentColor; }
+}
+@media (max-width:900px) and (hover:hover) and (pointer:fine) {
+  .main-nav a:hover { text-decoration:none; border-bottom-color:currentColor; }
+}
+.language-control button:active, .mobile-menu-toggle:active { color:var(--coral); }
+@media (prefers-reduced-motion:reduce) {
+  .brand, .main-nav a, .footer a, .text-action, .project-visit,
+  .contact-big-link, .image-dialog-bottom a, .language-control button,
+  .header-contact, .mobile-menu-toggle { transition:none !important; animation:none !important; transform:none !important; }
 }
