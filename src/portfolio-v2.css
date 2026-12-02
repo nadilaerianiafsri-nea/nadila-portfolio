@@ -307,3 +307,81 @@
   .v2-project-group-heading p { flex:0 1 auto; max-width:100%; }
   .v2-project-group .project-grid { grid-template-columns:minmax(0,1fr); }
 }
+
+
+/* Revision 11: project case studies inside the existing accessible preview. */
+.v2-case-dialog {
+  display:block;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  min-width:0;
+  background:var(--paper);
+}
+.v2-case-dialog .image-dialog-header {
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:var(--paper);
+  padding-bottom:12px;
+  border-bottom:1px solid var(--line);
+  align-items:flex-start;
+}
+.v2-case-meta {
+  margin:8px 0 0;
+  color:var(--secondary);
+  font-size:12px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.v2-case-dialog .image-dialog-image { min-height:100px; overflow:hidden; }
+.v2-case-dialog .image-dialog-image img { max-height:min(48dvh,560px); max-width:100%; height:auto; object-fit:contain; }
+.v2-case-dialog .image-dialog-bottom { margin:8px 0 0; }
+.v2-case-content { min-width:0; margin-top:20px; }
+.v2-case-section { min-width:0; padding:20px 0; border-top:1px solid var(--line); }
+.v2-case-section h3 {
+  margin:0 0 12px;
+  font-family:var(--serif);
+  font-weight:400;
+  color:var(--green);
+  font-size:clamp(23px,2.6vw,30px);
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+.v2-case-section p, .v2-case-features {
+  margin:0;
+  color:var(--secondary);
+  font-size:14px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+.v2-case-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+.v2-case-features { padding-inline-start:20px; }
+.v2-case-features li + li { margin-top:4px; }
+.v2-case-stack { max-width:100%; }
+.v2-case-links { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; }
+.v2-case-links .project-visit {
+  min-width:0;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  cursor:pointer;
+  text-decoration:none;
+}
+.v2-case-links .project-visit svg { flex-shrink:0; }
+/* Existing bottom border means color-only feedback, per Revision 09. */
+.v2-case-links .project-visit:focus-visible { color:var(--coral); border-bottom-color:currentColor; text-decoration:none; }
+@media (hover:hover) and (pointer:fine) {
+  .v2-case-links .project-visit:hover { color:var(--coral); border-bottom-color:currentColor; text-decoration:none; }
+}
+@media (max-width:720px) {
+  .v2-case-grid { grid-template-columns:minmax(0,1fr); gap:0; }
+  .v2-case-content { margin-top:14px; }
+  .v2-case-section { padding:16px 0; }
+  .v2-case-dialog .image-dialog-image img { max-height:42dvh; }
+  .v2-case-links { gap:4px 16px; }
+  .v2-case-links .project-visit { min-height:44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .v2-case-links .project-visit { transition:none !important; }
+}

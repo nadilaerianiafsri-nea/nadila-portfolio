@@ -22,6 +22,48 @@ const PROJECTS = [
   { id:'books', repositories:[{url:'https://github.com/NadilaEriani/PersonalBookManager', label:'GitHub'}], name:'Personal Book Manager', year:'2024–2025', image:'personal-book-manager.png', gallery:['personal-book-manager.png','personal-book-manager-home.png'], stack:['PHP','Laravel','Authentication','CRUD'], role:bilingual('Framework-based Web Development','Pengembangan Aplikasi Berbasis Framework'), description:bilingual('A Laravel application for managing a personal book collection with user authentication, CRUD, genre grouping and reading status.','Aplikasi Laravel untuk mengelola koleksi buku pribadi, dengan autentikasi pengguna, CRUD, pengelompokan genre, dan status membaca.') },
   { id:'gis', repositories:[{url:'https://github.com/NadilaEriani/kualitas-sumur', label:'GitHub'}], name:bilingual('Well Water Quality GIS','SIG Kualitas Air Sumur'), year:'2026', image:'water-quality-gis.png', gallery:['water-quality-gis.png','water-quality-gis-database.png','water-quality-gis-statistics.png','water-quality-gis-charts.png'], stack:['GIS','Web Development','Data Visualization'], role:bilingual('GIS Development','Pengembangan SIG'), description:bilingual('A web GIS visualizing well water quality in three districts of Pekanbaru, including mapped locations, statistics and potential pollution risk information.','SIG berbasis web untuk memvisualisasikan kualitas air sumur di tiga kecamatan di Pekanbaru, meliputi peta lokasi, statistik, dan informasi potensi risiko pencemaran.') },
 ];
+// Case studies expand the existing project summaries without exposing client internals.
+const PROJECT_CASES = {
+  sibapak: {
+    contribution: bilingual('Contributed to feature development, application maintenance and data management in collaboration with the project team.','Berkontribusi pada pengembangan fitur, pemeliharaan aplikasi, dan pengelolaan data bersama tim proyek.'),
+    features: bilingual(['Legal aid information and services','Posbankum data management','Digital service support'],['Informasi dan layanan bantuan hukum','Pengelolaan data Posbankum','Dukungan layanan digital']),
+    approach: bilingual('The application uses React and Vite for its web interface, Tailwind CSS for styling, and Supabase for data management.','Aplikasi menggunakan React dan Vite untuk antarmuka web, Tailwind CSS untuk penataan tampilan, serta Supabase untuk pengelolaan data.'),
+  },
+  library: {
+    contribution: bilingual('Developed frontend and backend features, integrated REST APIs, and contributed to deployment and troubleshooting using Docker Compose on a Linux VPS.','Mengembangkan fitur frontend dan backend, mengintegrasikan REST API, serta berkontribusi dalam deployment dan troubleshooting menggunakan Docker Compose pada VPS Linux.'),
+    features: bilingual(['Book catalog','Membership','Reservations','Book lending'],['Katalog buku','Keanggotaan','Reservasi','Peminjaman buku']),
+    approach: bilingual('The portal combines a Next.js and React frontend with a NestJS backend, REST APIs and MariaDB. Docker Compose supports deployment on a Linux VPS.','Portal menggabungkan frontend Next.js dan React dengan backend NestJS, REST API, dan MariaDB. Docker Compose mendukung deployment pada VPS Linux.'),
+  },
+  sipmas: {
+    contribution: bilingual('Worked on backend development and collaborated with the team to support student complaint and administrative functionality.','Mengerjakan pengembangan backend dan berkolaborasi dengan tim untuk mendukung fungsi pengaduan mahasiswa serta administrasi.'),
+    features: bilingual(['Student complaints','Administrative functionality'],['Pengaduan mahasiswa','Fungsi administrasi']),
+    approach: bilingual('The project separates backend responsibilities from the interface development within a collaborative team workflow.','Pengerjaan proyek membagi tanggung jawab pengembangan backend dan antarmuka dalam alur kerja kolaboratif tim.'),
+  },
+  hoax: {
+    contribution: bilingual('Worked on the integration of natural language processing and deep learning components with the FastAPI-based web application.','Mengerjakan integrasi komponen pemrosesan bahasa alami dan deep learning dengan aplikasi web berbasis FastAPI.'),
+    features: bilingual(['News text analysis','Hoax detection','Web-based analysis interface'],['Analisis teks berita','Deteksi berita hoaks','Antarmuka analisis berbasis web']),
+    approach: bilingual('The system uses LSTM, IndoBERT, TF-IDF and PyTorch for news analysis, with FastAPI supporting web integration.','Sistem menggunakan LSTM, IndoBERT, TF-IDF, dan PyTorch untuk analisis berita, dengan FastAPI mendukung integrasi web.'),
+  },
+  forecast: {
+    contribution: bilingual('Worked on web development and data analytics for the vehicle forecasting dashboard.','Mengerjakan pengembangan web dan analisis data pada dashboard peramalan jumlah kendaraan.'),
+    features: bilingual(['Actual and forecast data comparison','Interactive dashboard','MAE, RMSE and MAPE evaluation'],['Perbandingan data aktual dan prediksi','Dashboard interaktif','Evaluasi MAE, RMSE, dan MAPE']),
+    approach: bilingual('React and Supabase support the dashboard. Forecast evaluation uses MAE, RMSE and MAPE to describe prediction errors.','React dan Supabase mendukung dashboard. Evaluasi peramalan menggunakan MAE, RMSE, dan MAPE untuk menggambarkan kesalahan prediksi.'),
+  },
+  books: {
+    contribution: bilingual('Developed a framework-based web application for managing a personal book collection.','Mengembangkan aplikasi web berbasis framework untuk mengelola koleksi buku pribadi.'),
+    features: bilingual(['User authentication','Book collection CRUD','Genre grouping','Reading status'],['Autentikasi pengguna','CRUD koleksi buku','Pengelompokan genre','Status membaca']),
+    approach: bilingual('The project applies PHP and Laravel to user authentication and book collection management through CRUD operations.','Proyek menerapkan PHP dan Laravel untuk autentikasi pengguna dan pengelolaan koleksi buku melalui operasi CRUD.'),
+  },
+  gis: {
+    contribution: bilingual('Worked on web GIS development and data visualization for well water quality information.','Mengerjakan pengembangan SIG berbasis web dan visualisasi data informasi kualitas air sumur.'),
+    features: bilingual(['Well location mapping','Water quality statistics','Potential pollution risk visualization'],['Pemetaan lokasi sumur','Statistik kualitas air','Visualisasi potensi risiko pencemaran']),
+    approach: bilingual('The web GIS combines spatial information and statistical visualization to present well water quality across three districts of Pekanbaru.','SIG berbasis web menggabungkan informasi spasial dan visualisasi statistik untuk menyajikan kualitas air sumur di tiga kecamatan di Pekanbaru.'),
+  },
+};
+const CASE_LABELS = {
+  en: { title:'PROJECT CASE STUDY', overview:'Project overview', contribution:'My contributions', features:'Key features', approach:'Technical approach', technologies:'Technologies & methods', links:'Project links' },
+  id: { title:'STUDI KASUS PROYEK', overview:'Ringkasan proyek', contribution:'Kontribusi saya', features:'Fitur utama', approach:'Pendekatan teknis', technologies:'Teknologi & metode', links:'Tautan proyek' },
+};
 const FEATURED_PROJECT_IDS = new Set(['sibapak', 'library']);
 const FEATURED_PROJECTS = PROJECTS.filter(project => FEATURED_PROJECT_IDS.has(project.id));
 const ACADEMIC_PROJECTS = PROJECTS.filter(project => !FEATURED_PROJECT_IDS.has(project.id));
@@ -75,12 +117,12 @@ function ProjectCard({ project, t, lang, onPreview, index }) {
   const image = `${project.gallery ? PROJECT_IMAGE_ROOT : IMAGE_ROOT}${project.image}`;
   const images = project.gallery?.map(file => `${PROJECT_IMAGE_ROOT}${file}`) || [image];
   const previewLabel = images.length > 1 ? `${t.gallery} (${images.length})` : t.enlarge;
-  const openGallery = () => onPreview({name,image,images,href:project.live});
+  const openGallery = () => onPreview({name,image,images,href:project.live,project});
   return <article className={`project-card project-card--${project.id}${project.gallery ? " project-card--gallery" : ""}`}>
     {!failed ? <button type="button" className="project-image-action" onClick={openGallery} aria-label={`${previewLabel}: ${name}`}>
       <div className="project-image-stage"><div className="browser-shell"><div className="browser-shell-bar"><span className="browser-lights"><i/><i/><i/></span><span>{project.live ? new URL(project.live).hostname : name}</span><span className="browser-shell-dummy"/></div><img src={image} alt={name} loading="lazy" onError={()=>setFailed(true)}/></div></div>
       <span className="preview-label">{previewLabel} <Arrow diagonal size={14}/></span>
-    </button> : <div className="v2-project-placeholder"><span>{String(index+1).padStart(2,'0')} / {t.noImage}</span><strong>{name}<i>.</i></strong><small>{project.year}</small>{images.length > 1 && <button type="button" className="v2-gallery-fallback" onClick={openGallery}>{previewLabel}<Arrow diagonal size={14}/></button>}</div>}
+    </button> : <div className="v2-project-placeholder"><span>{String(index+1).padStart(2,'0')} / {t.noImage}</span><strong>{name}<i>.</i></strong><small>{project.year}</small><button type="button" className="v2-gallery-fallback" onClick={openGallery}>{previewLabel}<Arrow diagonal size={14}/></button></div>}
     <div className="project-body"><div className="project-meta"><span>{String(index+1).padStart(2,'0')} / {localize(project.role,lang)}</span><span>{project.year}</span></div><h4 className="v2-project-title">{name}<span className="project-dot">.</span></h4><p>{localize(project.description,lang)}</p><div className="project-bottom"><div className="project-stack" aria-label={t.nav.stack}>{project.stack.map(item=><span key={item}>{item}</span>)}</div><div className="v2-links"><External href={project.live}>{t.website}</External><External href={project.article}>{t.article}</External>{project.repositories?.map(repo=><External key={repo.url} href={repo.url}>{localize(repo.label,lang)}</External>)}</div></div></div>
   </article>;
 }
@@ -118,7 +160,45 @@ function EvidenceCard({item,t,lang,onPreview,rights=false,community=false}) {
 function EvidenceSection({id,mark,title,intro,items,t,lang,onPreview,rights=false,community=false}) {
   return <section id={id} className={`v2-section ${id==='awards'?'v2-section-tinted':''}`} aria-labelledby={`${id}-title`}><div className="shell"><div className="section-heading work-heading"><div><SectionMark>{mark}</SectionMark><h2 id={`${id}-title`}>{title}</h2></div><p>{intro}</p></div><div className="v2-evidence-grid">{items.map(item=><EvidenceCard key={item.id} item={item} t={t} lang={lang} onPreview={onPreview} rights={rights} community={community}/>)}</div>{rights && <div className="v2-rights-footer"><External href={LINKEDIN_PROJECTS}>{t.rightsProjects}</External><p>{t.rightsNote}</p></div>}</div></section>;
 }
-function ImagePreview({preview,t,onClose}) {
+function ProjectCaseStudy({project,t,lang}) {
+  const detail=PROJECT_CASES[project.id];
+  const labels=CASE_LABELS[lang];
+  if(!detail)return null;
+  return <div className="v2-case-content">
+    <section className="v2-case-section" aria-labelledby="case-overview">
+      <h3 id="case-overview">{labels.overview}</h3>
+      <p>{localize(project.description,lang)}</p>
+    </section>
+    <div className="v2-case-grid">
+      <section className="v2-case-section" aria-labelledby="case-contribution">
+        <h3 id="case-contribution">{labels.contribution}</h3>
+        <p>{localize(detail.contribution,lang)}</p>
+      </section>
+      <section className="v2-case-section" aria-labelledby="case-features">
+        <h3 id="case-features">{labels.features}</h3>
+        <ul className="v2-case-features">{detail.features[lang].map(feature=><li key={feature}>{feature}</li>)}</ul>
+      </section>
+    </div>
+    <section className="v2-case-section" aria-labelledby="case-approach">
+      <h3 id="case-approach">{labels.approach}</h3>
+      <p>{localize(detail.approach,lang)}</p>
+    </section>
+    <section className="v2-case-section" aria-labelledby="case-technologies">
+      <h3 id="case-technologies">{labels.technologies}</h3>
+      <div className="project-stack v2-case-stack">{project.stack.map(item=><span key={item}>{item}</span>)}</div>
+    </section>
+    {(project.live || project.article || project.repositories?.length>0) && <section className="v2-case-section" aria-labelledby="case-links">
+      <h3 id="case-links">{labels.links}</h3>
+      <div className="v2-case-links">
+        <External href={project.live}>{t.website}</External>
+        <External href={project.article}>{t.article}</External>
+        {project.repositories?.map(repo=><External key={repo.url} href={repo.url}>{localize(repo.label,lang)}</External>)}
+      </div>
+    </section>}
+  </div>;
+}
+function ImagePreview({preview,t,lang,onClose}) {
+  const isProject=Boolean(preview.project);
   const closeRef=useRef(null);
   const dialogRef=useRef(null);
   const images=preview.images?.length ? preview.images : [preview.image];
@@ -147,15 +227,16 @@ function ImagePreview({preview,t,onClose}) {
     return ()=>{document.body.style.overflow=oldOverflow;window.removeEventListener('keydown',onKeyDown);previousFocus?.focus();};
   },[onClose,count,move]);
   return <div className="image-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
-    <div ref={dialogRef} className="image-dialog" role="dialog" aria-modal="true" aria-labelledby="preview-title" aria-describedby="preview-desc">
-      <div className="image-dialog-header"><div><span className="tiny-label">{t.previewTitle}</span><h2 id="preview-title">{preview.name}</h2></div><button ref={closeRef} type="button" className="close-btn" onClick={onClose} aria-label={t.imageClose}>×</button></div>
+    <div ref={dialogRef} className={`image-dialog${isProject ? " v2-case-dialog" : ""}`} role="dialog" aria-modal="true" aria-labelledby="preview-title" aria-describedby="preview-desc">
+      <div className="image-dialog-header"><div><span className="tiny-label">{isProject?CASE_LABELS[lang].title:t.previewTitle}</span><h2 id="preview-title">{preview.name}</h2>{isProject && <p className="v2-case-meta">{localize(preview.project.role,lang)} · {preview.project.year}</p>}</div><button ref={closeRef} type="button" className="close-btn" onClick={onClose} aria-label={t.imageClose}>×</button></div>
       <div className="image-dialog-image">{failedImage===image?<p>{t.imageUnavailable}</p>:<img key={image} src={image} alt={`${preview.name} — ${t.imageCount} ${index+1}`} onError={()=>setFailedImage(image)}/>}</div>
       {count>1 && <div className="v2-gallery-controls">
         <button type="button" onClick={()=>move(-1)} aria-label={t.previousImage}><span aria-hidden="true">←</span> <span>{t.previousImage}</span></button>
         <span className="v2-gallery-count" aria-live="polite">{index+1} / {count}</span>
         <button type="button" onClick={()=>move(1)} aria-label={t.nextImage}><span>{t.nextImage}</span> <span aria-hidden="true">→</span></button>
       </div>}
-      <div className="image-dialog-bottom"><p id="preview-desc">{t.imageDescription}</p>{preview.href && <a href={preview.href} target="_blank" rel="noopener noreferrer">{t.website}<Arrow diagonal size={15}/></a>}</div>
+      <div className="image-dialog-bottom"><p id="preview-desc">{t.imageDescription}</p>{!isProject && preview.href && <a href={preview.href} target="_blank" rel="noopener noreferrer">{t.website}<Arrow diagonal size={15}/></a>}</div>
+      {isProject && <ProjectCaseStudy project={preview.project} t={t} lang={lang}/>}
     </div>
   </div>;
 }
@@ -183,6 +264,6 @@ export default function App(){
       <EvidenceSection id="community" mark={t.communityEyebrow} title={t.communityTitle} intro={t.communityIntro} items={COMMUNITY} t={t} lang={lang} onPreview={setPreview} community/>
       <section className="contact-section" id="contact" aria-labelledby="contact-title"><div className="shell contact-layout"><div><SectionMark>{t.contactEyebrow}</SectionMark><h2 id="contact-title">{t.contactA}<br/><em>{t.contactB}</em></h2></div><div className="contact-right"><p>{t.contactText}</p><External href={LINKEDIN} className="contact-big-link v2-contact-link"><span className="v2-contact-label"><ContactMark type="linkedin"/><span>{t.contactLink}</span></span></External><External href={GITHUB} className="contact-big-link v2-contact-link"><span className="v2-contact-label"><ContactMark type="github"/><span>GitHub</span></span></External><a href={`mailto:${EMAIL}`} className="contact-big-link v2-email v2-contact-link"><span className="v2-contact-label"><ContactMark type="email"/><span>{EMAIL}</span></span><Arrow diagonal size={22}/></a>{CV_URL && <a className="contact-big-link" href={CV_URL} download>{t.cv}<Arrow diagonal size={22}/></a>}</div></div></section>
     </main><footer className="footer shell"><span>© {new Date().getFullYear()} Nadila Eriani Afsri</span><span>{t.footerNote}</span><a href="#top">{t.backTop}<Arrow diagonal size={13}/></a></footer>
-    {preview && <ImagePreview key={preview.image} preview={preview} t={t} onClose={closePreview}/>}
+    {preview && <ImagePreview key={preview.image} preview={preview} t={t} lang={lang} onClose={closePreview}/>}
   </>;
 }
