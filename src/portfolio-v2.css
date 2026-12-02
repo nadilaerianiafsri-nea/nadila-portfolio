@@ -453,23 +453,72 @@
   .v2-document-preview:hover .v2-document-stage img { transform:translateY(-4px); }
 }
 .v2-document-preview:active .preview-label { background:var(--green); color:var(--paper); transform:scale(.97); }
-/* Keep controls in DOM order. Scroll portrait pages inside the same dialog. */
-.v2-document-dialog { display:flex; flex-direction:column; min-width:0; overflow:auto; }
+/* Revision 16: document viewer opens in fit-page mode. Width mode is optional. */
+.v2-document-dialog {
+  display:flex; flex-direction:column; min-width:0;
+  width:min(920px,100%); height:min(880px,calc(100vh - 52px));
+  height:min(880px,calc(100dvh - 52px)); overflow:auto;
+  background:var(--paper); gap:0;
+}
+.v2-document-dialog .image-dialog-header { flex:0 0 auto; margin-bottom:12px; }
+.v2-document-toolbar { display:flex; flex:0 0 auto; align-items:center; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.v2-document-toolbar button {
+  min-height:44px; min-width:0; padding:8px 12px; border:1px solid var(--line);
+  color:var(--ink); background:var(--paper); font:inherit; font-size:12px; cursor:pointer;
+  transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+}
+.v2-document-toolbar button[aria-pressed="true"] { background:var(--green); color:var(--paper); border-color:var(--green); }
+.v2-document-toolbar button:focus-visible { outline:2px solid var(--green); outline-offset:3px; }
+@media (hover:hover) and (pointer:fine) {
+  .v2-document-toolbar button:hover { background:var(--green); color:var(--paper); border-color:var(--green); transform:scale(1.035); }
+}
+.v2-document-toolbar button:active { transform:scale(.97); }
 .v2-document-dialog .image-dialog-image {
-  display:block; flex:0 1 auto; min-height:100px; max-height:58vh; max-height:58dvh;
-  overflow:auto; overscroll-behavior:contain; background:var(--soft);
+  display:flex; align-items:center; justify-content:center; flex:1 1 0; min-height:0;
+  max-height:none; min-width:0; overflow:hidden; background:var(--soft); padding:12px;
+  overscroll-behavior:contain;
 }
 .v2-document-dialog .image-dialog-image img {
-  display:block; width:min(100%,800px); height:auto; max-height:none; max-width:100%;
-  object-fit:contain; margin-inline:auto;
+  display:block; width:100%; height:100%; max-height:100%; max-width:100%;
+  object-fit:contain; margin:0; flex:0 1 auto;
 }
+.v2-document-dialog .image-dialog-image.v2-document-reading {
+  display:block; overflow:auto; padding:10px;
+}
+.v2-document-dialog .image-dialog-image.v2-document-reading img {
+  width:100%; height:auto; max-height:none; max-width:100%; margin-inline:auto;
+}
+.v2-document-dialog .v2-gallery-controls { flex-shrink:0; }
 .v2-document-dialog .v2-gallery-count { white-space:normal; text-align:center; }
+.v2-document-dialog .image-dialog-bottom { flex-shrink:0; margin-top:8px; }
+.v2-document-dialog .v2-swipe-hint { flex-shrink:0; }
 @media (max-width:720px) {
   .v2-document-stage { height:250px; padding:14px 14px 58px; }
-  .v2-document-dialog .image-dialog-image { max-height:52vh; max-height:52dvh; }
+  .v2-document-dialog { height:calc(100vh - 20px); height:calc(100dvh - 20px); }
+  .v2-document-dialog .image-dialog-image { padding:6px; }
   .v2-document-dialog .v2-gallery-controls { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
   .v2-document-dialog .v2-gallery-count { max-width:70px; }
+}
+@media (max-height:460px) {
+  .v2-document-dialog .image-dialog-image { min-height:110px; }
+}
+/* Three featured projects: equal-width cards on wide screens, original academic grid. */
+.project-card--pasihperda .project-bottom { justify-content:flex-end; }
+.project-card--pasihperda .project-image-stage { background:var(--soft); }
+.project-card--pasihperda .browser-shell > img { object-fit:contain; aspect-ratio:16 / 9; }
+@media (min-width:1100px) {
+  .v2-project-group--featured .project-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .v2-project-group--featured .project-image-stage { height:250px; padding:24px 15px; }
+  .v2-project-group--featured .project-body { padding:24px; }
+  .v2-project-group--featured .v2-project-title { font-size:clamp(26px,2.4vw,32px); }
+  .v2-project-group--featured .project-bottom { flex-direction:column; align-items:stretch; }
+  .v2-project-group--featured .project-stack { max-width:100%; }
+}
+@media (min-width:721px) and (max-width:1099px) {
+  .v2-project-group--featured .project-card--pasihperda { grid-column:1 / -1; width:calc((100% - 26px) / 2); justify-self:center; }
 }
 @media (prefers-reduced-motion:reduce) {
   .v2-document-stage img,.v2-document-preview .preview-label { transition:none !important; transform:none !important; }
 }
+
+@media (prefers-reduced-motion:reduce) { .v2-document-toolbar button { transition:none !important; transform:none !important; } }
