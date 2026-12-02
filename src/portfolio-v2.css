@@ -198,3 +198,33 @@
   .v2-rights-footer { margin-top:20px; padding:0 4px; }
   .v2-rights-footer .project-visit { min-height:44px; }
 }
+
+/* GitHub project link hover */
+.project-card .v2-links .project-visit[href^="https://github.com/"] {
+  border-bottom: none;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.project-card .v2-links .project-visit[href^="https://github.com/"] svg {
+  transition: transform .2s ease;
+}
+
+@media (hover: hover) {
+  .project-card .v2-links .project-visit[href^="https://github.com/"]:hover {
+    color: var(--coral);
+    text-decoration: none;
+  }
+
+  .project-card .v2-links .project-visit[href^="https://github.com/"]:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card .v2-links .project-visit[href^="https://github.com/"],
+  .project-card .v2-links .project-visit[href^="https://github.com/"] svg {
+    transition: none;
+  }
+}
