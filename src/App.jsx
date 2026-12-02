@@ -151,10 +151,11 @@ function ContactMark({type}) {
 }
 function SectionMark({children}) { return <div className="section-mark">{children}</div>; }
 function External({ href, children, className='project-visit' }) {return href ? <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}<Arrow diagonal size={15}/></a> : null;}
-function EvidenceImage({file,name,t,onPreview}) {
+function EvidenceImage({file,name,t,onPreview,staticImage=false}) {
   const [failed,setFailed] = useState(false);
   const image = `${IMAGE_ROOT}${file}`;
   if (!file || failed) return null;
+  if(staticImage)return <div className="v2-evidence-image v31-static-photo"><img src={image} alt={name} loading="lazy" onError={()=>setFailed(true)}/></div>;
   return <button type="button" className="v2-evidence-image" aria-label={`${t.evidence}: ${name}`} onClick={()=>onPreview({name,image})}><img src={image} alt={name} loading="lazy" onError={()=>setFailed(true)}/></button>;
 }
 function DocumentPreviewCard({documentPreview,name,t,lang,onPreview}) {
@@ -171,7 +172,7 @@ function DocumentPreviewCard({documentPreview,name,t,lang,onPreview}) {
 function EvidenceCard({item,t,lang,onPreview,rights=false,community=false}) {
   const name = localize(item.name,lang);
   return <article className="v2-evidence-card">
-    {item.documentPreview ? <DocumentPreviewCard documentPreview={item.documentPreview} name={name} t={t} lang={lang} onPreview={onPreview}/> : <EvidenceImage file={item.image} name={name} t={t} onPreview={onPreview}/>}
+    {item.documentPreview ? <DocumentPreviewCard documentPreview={item.documentPreview} name={name} t={t} lang={lang} onPreview={onPreview}/> : <EvidenceImage file={item.image} name={name} t={t} onPreview={onPreview} staticImage={community}/>}
     <div className="v2-evidence-body"><div className="v2-card-meta">{rights?'2026':item.year} {rights?' / DJKI':''}</div><h3>{name}<span className="project-dot">.</span></h3>
       {rights ? <><p className="v2-subtitle">{item.subtitle}</p><p>{t.rightsRole}</p><p>{t.rightsAgency}</p><p className="v2-registration">{t.registration}: <strong>{item.number}</strong></p></> : <><p className="v2-subtitle">{item.issuer}</p>{community && <p className="v2-role">{t.communityRole}</p>}<p>{localize(item.description,lang)}</p></>}
       {(item.article || item.video || item.website) && <div className="v2-evidence-links"><External href={item.website}>{t.website}</External><External href={item.article}>{t.article}</External><External href={item.video}>{t.video}</External></div>}
@@ -320,23 +321,48 @@ function ImagePreview({preview,t,lang,onClose}) {
   </div>;
 }
 // Revision 24: natural page flow, with progressive motion enhancements.
-function usePortfolioScrollEffects(lang, filter, stackFilter) {
+function usePortfolioScrollEffects(lang, stackFilter) {
   useLayoutEffect(()=>{
-    const media=gsap.matchMedia();
-    let disposed=false;
-    media.add('(prefers-reduced-motion: no-preference)',context=>{
-      const selectors=['.work-heading','.v6-service-card','.v6-services-heading','.v6-workspace-group','.about-heading','.about-text','.timeline-item','.stack-heading','.stack-row','.v2-section .section-heading','.v2-evidence-card','.contact-layout > div','.v4-education-card','.v4-education-heading'];
-      // Animate only as elements enter, not while they are off screen. Content
-      // remains visible if a trigger fails or the user navigates by keyboard.
-      context.add('reveal',batch=>gsap.fromTo(batch,{y:22,opacity:0.45},{y:0,opacity:1,duration:0.62,stagger:0.08,ease:'power3.out',overwrite:'auto',clearProps:'transform,opacity'}));
-      const triggers=ScrollTrigger.batch(selectors.join(','),{
-        start:'top 90%',once:true,interval:0.08,batchMax:4,
-        onEnter:batch=>context.reveal(batch)
+    const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const selectors=['.work-heading','.v31-work-reveal','.v5-category-nav','.v6-service-card','.v6-services-heading','.v6-workspace-group','.about-heading','.about-text','.stack-heading','.stack-row','.v2-evidence-card','.contact-layout > div','.v4-education-card','.v4-education-heading','.v7-journey-heading'];
+    const nodes=Array.from(document.querySelectorAll(selectors.join(',')));
+    const states=new Map(nodes.map(node=>[node,'new']));
+    let frame=0;
+    const clear=()=>nodes.forEach(node=>node.classList.remove('v31-reveal-pending','v31-reveal-active'));
+    const update=()=>{
+      frame=0;
+      if(media.matches){clear();states.forEach((_,node)=>states.set(node,'new'));return;}
+      // The opening sequence may temporarily hide the main page. Do not consume
+      // its reveal animations until the hero has completed or been skipped.
+      const intro=document.documentElement.dataset.v4Intro;
+      if(intro&&intro!=='done')return;
+      const vh=window.innerHeight;
+      const header=document.querySelector('.site-header');
+      const top=Math.max(0,Math.min(vh*.25,header?.getBoundingClientRect().bottom||0));
+      const changes=[];
+      nodes.forEach(node=>{
+        const r=node.getBoundingClientRect(),state=states.get(node);
+        if(r.height<=0)return;
+        const outside=r.bottom<-28||r.top>vh+28;
+        const visible=Math.max(0,Math.min(r.bottom,vh)-Math.max(r.top,top));
+        const ready=visible>=Math.min(r.height*.35,(vh-top)*.22) && r.top<vh*.80;
+        if(node.contains(document.activeElement)){if(state!=='shown')changes.push([node,'shown',false]);return;}
+        if(outside){if(state!=='pending')changes.push([node,'pending',false]);}
+        else if(ready&&state!=='shown')changes.push([node,'shown',true]);
       });
-      return ()=>triggers.forEach(trigger=>trigger.kill());
-    });
-    document.fonts?.ready.then(()=>{if(!disposed)ScrollTrigger.refresh();});
-    return ()=>{disposed=true;media.revert();};
+      changes.forEach(([node,state,animate])=>{
+        states.set(node,state);
+        node.classList.toggle('v31-reveal-pending',state==='pending');
+        node.classList.toggle('v31-reveal-active',state==='shown'&&animate);
+      });
+    };
+    const queue=()=>{if(!frame)frame=requestAnimationFrame(update);};
+    const introObserver=new MutationObserver(queue);
+    introObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-v4-intro']});
+    const resizeObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(queue);
+    const main=document.querySelector('main');if(main)resizeObserver?.observe(main);
+    window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);document.addEventListener('focusin',queue);media.addEventListener('change',queue);queue();
+    return ()=>{cancelAnimationFrame(frame);introObserver.disconnect();resizeObserver?.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);document.removeEventListener('focusin',queue);media.removeEventListener('change',queue);clear();};
   },[lang,stackFilter]);
 }
 function useMotionPreference(){
@@ -462,10 +488,20 @@ function Journey({t,lang}){
     mm.add('(prefers-reduced-motion: no-preference)',()=>{
       const track=root.current?.querySelector('.v7-journey-track');
       if(!track)return;
-      gsap.fromTo(track.querySelector('.v7-journey-progress'),{scaleY:0},{scaleY:1,ease:'none',scrollTrigger:{trigger:track,start:'top 70%',end:'bottom 70%',scrub:.45}});
-      track.querySelectorAll('.v7-journey-event').forEach((event,i)=>{
-        gsap.fromTo(event.querySelector('.v7-journey-card'),{x:i%2?26:-26,opacity:.25},{x:0,opacity:1,duration:.8,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:event,start:'top 87%',once:true}});
-      });
+      const line=track.querySelector('.v7-journey-progress');
+      const events=Array.from(track.querySelectorAll('.v7-journey-event'));
+      const driver={progress:0};
+      let marks=[];
+      const measure=()=>{const rect=track.getBoundingClientRect();marks=events.map(event=>{const marker=event.querySelector('.v7-journey-year').getBoundingClientRect();return (marker.top+marker.height/2-rect.top)/Math.max(rect.height,1);});};
+      const render=()=>{
+        const progress=driver.progress;
+        line.style.transform=`scaleY(${progress})`;
+        events.forEach((event,i)=>event.classList.toggle('v31-reached',progress+0.001>=marks[i]));
+      };
+      measure();track.classList.add('v31-journey-motion');render();
+      gsap.to(driver,{progress:1,ease:'none',onUpdate:render,scrollTrigger:{trigger:track,start:'top 69%',end:'bottom 69%',scrub:.65,onRefresh:()=>{measure();render();}}});
+      const resize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>{measure();render();});resize?.observe(track);
+      return ()=>{resize?.disconnect();track.classList.remove('v31-journey-motion');line.style.removeProperty('transform');events.forEach(event=>event.classList.remove('v31-reached'));};
     });
     return ()=>mm.revert();
   },[]);
@@ -475,35 +511,45 @@ function AnimatedGpa({lang}){
   const root=useRef(null);
   const reduced=useMotionPreference();
   const [value,setValue]=useState({whole:0,point:false,decimal:0});
-  const complete=useRef(false);
   useEffect(()=>{
     let timer=0,observer=null,started=false,cancelled=false;
-    const finish=()=>{complete.current=true;setValue({whole:3,point:true,decimal:92});};
-    if(reduced||complete.current){finish();return;}
-    const schedule=(fn,delay)=>{timer=window.setTimeout(()=>{if(!cancelled)fn();},delay);};
-    const decimals=n=>{setValue({whole:3,point:true,decimal:n});if(n<92)schedule(()=>decimals(n+1),55);else complete.current=true;};
+    if(reduced){setValue({whole:3,point:true,decimal:92});return;}
+    const schedule=(fn,delay)=>{timer=window.setTimeout(()=>{if(!cancelled&&started)fn();},delay);};
+    const decimals=n=>{setValue({whole:3,point:true,decimal:n});if(n<92)schedule(()=>decimals(n+1),55);};
     const integer=n=>{setValue({whole:n,point:false,decimal:0});if(n<3)schedule(()=>integer(n+1),450);else schedule(()=>{setValue({whole:3,point:true,decimal:null});schedule(()=>decimals(0),400);},350);};
-    const start=()=>{if(started)return;started=true;observer?.disconnect();integer(0);};
-    if(typeof IntersectionObserver==='undefined')start();else{observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))start();},{threshold:.35});if(root.current)observer.observe(root.current);}
+    const start=()=>{if(started)return;started=true;integer(0);};
+    if(typeof IntersectionObserver==='undefined')start();else{
+      observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting){started=false;window.clearTimeout(timer);setValue({whole:0,point:false,decimal:0});}else if(entry.intersectionRatio>=.75)start();}},{threshold:[0,.75]});
+      if(root.current)observer.observe(root.current);
+    }
     return ()=>{cancelled=true;observer?.disconnect();window.clearTimeout(timer);};
   },[reduced]);
   const display=reduced?{whole:3,point:true,decimal:92}:value;
   return <strong ref={root} className="v7-gpa-number"><span className="v3-sr-only">{lang==='id'?'3,92 dari 4,00':'3.92 out of 4.00'}</span><span aria-hidden="true">{display.whole}<span className={display.point?'':'v7-gpa-hidden'}>{lang==='id'?',':'.'}<span className={display.decimal===null?'v7-gpa-hidden':''}>{String(display.decimal??0).padStart(2,'0')}</span></span><span className="v7-gpa-total"> / {lang==='id'?'4,00':'4.00'}</span></span></strong>;
 }
-// Only two-page copyright works use a dedicated, uncluttered flip preview.
-function CopyrightFlip({preview,t,lang,onClose}){
+// A minimal viewer for every certificate and copyright: only original pages.
+function DocumentLightbox({preview,t,lang,onClose}){
   const [back,setBack]=useState(false);
-  const dialog=useRef(null),close=useRef(null),documentButton=useRef(null);
+  const dialog=useRef(null),documentButton=useRef(null);
   const [errors,setErrors]=useState({});
-  const id=lang==='id';
+  const id=lang==='id',pages=preview.images?.length?preview.images.slice(0,2):[preview.image];
+  const flip=pages.length>1;
   useEffect(()=>{
     const previous=document.activeElement,oldOverflow=document.body.style.overflow;
-    document.body.style.overflow='hidden';close.current?.focus({preventScroll:true});
-    const key=e=>{if(e.key==='Escape'){e.preventDefault();onClose();}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===close.current?documentButton.current:close.current)?.focus();}else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();setBack(v=>!v);}};
+    document.body.style.overflow='hidden';(documentButton.current||dialog.current)?.focus({preventScroll:true});
+    const key=e=>{
+      if(e.key==='Escape'){e.preventDefault();onClose();}
+      else if(e.key==='Tab'){e.preventDefault();(documentButton.current||dialog.current)?.focus({preventScroll:true});}
+      else if(flip&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();setBack(v=>!v);}
+    };
     window.addEventListener('keydown',key);
     return ()=>{window.removeEventListener('keydown',key);document.body.style.overflow=oldOverflow;previous?.focus({preventScroll:true});};
-  },[onClose]);
-  return <div className="image-overlay v7-flip-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><div ref={dialog} className="v7-flip-dialog" role="dialog" aria-modal="true" aria-label={preview.name}><button ref={close} type="button" className="close-btn v7-flip-close" onClick={onClose} aria-label={t.documentClose}>×</button><button ref={documentButton} type="button" className="v7-flip-document" onClick={()=>setBack(v=>!v)} aria-label={id?`${preview.name}: lihat halaman ${back?1:2}`:`${preview.name}: view page ${back?1:2}`}><span className={`v7-flip-inner${back?' is-flipped':''}`}>{preview.images.slice(0,2).map((file,i)=><span key={file} className={`v7-flip-face${i?' is-back':''}`} aria-hidden={(back?1:0)!==i}>{errors[file]?<span>{t.imageUnavailable}</span>:<img src={file} alt={`${preview.name} — ${t.documentPage} ${i+1}`} loading="eager" decoding="async" onError={()=>setErrors(v=>({...v,[file]:true}))}/>}</span>)}</span></button><span className="v7-flip-count" aria-live="polite">{back?'02':'01'} / 02</span></div></div>;
+  },[onClose,flip]);
+  const picture=(file,i)=><img src={file} alt={`${preview.name} — ${t.documentPage} ${i+1}`} loading="eager" decoding="async" onError={()=>setErrors(v=>({...v,[file]:true}))}/>;
+  return <div className="image-overlay v7-flip-overlay v31-doc-overlay" onClick={e=>{if(!e.target.closest('.v7-flip-document,.v31-document-single'))onClose();}}><div ref={dialog} tabIndex={-1} className="v7-flip-dialog" role="dialog" aria-modal="true" aria-label={`${preview.name}. ${id?'Klik di luar dokumen atau tekan Escape untuk menutup.':'Click outside the document or press Escape to close.'}`}>
+    {flip?<button ref={documentButton} type="button" className="v7-flip-document" onClick={()=>setBack(v=>!v)} aria-label={id?`${preview.name}: lihat halaman ${back?1:2}`:`${preview.name}: view page ${back?1:2}`}><span className={`v7-flip-inner${back?' is-flipped':''}`}>{pages.map((file,i)=><span key={file} className={`v7-flip-face${i?' is-back':''}`} aria-hidden={(back?1:0)!==i}>{errors[file]?<span>{t.imageUnavailable}</span>:picture(file,i)}</span>)}</span></button>:<div className="v31-document-single">{errors[pages[0]]?<span>{t.imageUnavailable}</span>:picture(pages[0],0)}</div>}
+    {flip&&<span className="v7-flip-count" aria-live="polite">{back?'02':'01'} / 02</span>}
+  </div></div>;
 }
 
 function Education({t,lang}){
@@ -642,26 +688,76 @@ function ContactForm({lang,onSuccess}){
   </form>;
 }
 function ContactSheet({lang,onClose}){
-  const dialogRef=useRef(null);
+  const dialogRef=useRef(null),handleRef=useRef(null),bodyRef=useRef(null);
+  const [mobile,setMobile]=useState(()=>window.matchMedia('(max-width: 720px), (pointer: coarse) and (max-width: 1100px)').matches);
+  const [expanded,setExpanded]=useState(false);
   const [closing,setClosing]=useState(false);
-  const closeTimer=useRef(0);
+  const closeTimer=useRef(0),gesture=useRef(null),suppressClick=useRef(false),closingRef=useRef(false);
   const id=lang==='id';
   const requestClose=useCallback(()=>{
-    if(closing)return;
+    if(closingRef.current)return;
+    closingRef.current=true;
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){onClose();return;}
     setClosing(true);closeTimer.current=window.setTimeout(onClose,400);
-  },[closing,onClose]);
+  },[onClose]);
   useLayoutEffect(()=>{
     const dialog=dialogRef.current;
-    const previous=document.activeElement;
-    const overflow=document.body.style.overflow;
+    const previous=document.activeElement,overflow=document.body.style.overflow;
     dialog.showModal();document.body.style.overflow='hidden';
+    // Focus the handle on mobile, never an input (which opens the keyboard).
+    if(window.matchMedia('(max-width: 720px), (pointer: coarse) and (max-width: 1100px)').matches)handleRef.current?.focus({preventScroll:true});
     return ()=>{window.clearTimeout(closeTimer.current);if(dialog.open)dialog.close();document.body.style.overflow=overflow;previous?.focus({preventScroll:true});};
   },[]);
-  return <dialog ref={dialogRef} className={`v4-contact-sheet${closing?' is-closing':''}`} aria-labelledby="contact-sheet-title" onCancel={e=>{e.preventDefault();requestClose();}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)requestClose();}}}>
-    <div className="v4-sheet-bar"><span className="v4-sheet-handle" aria-hidden="true"/><button type="button" autoFocus className="close-btn" aria-label={id?'Tutup form kontak':'Close contact form'} onClick={requestClose}>×</button></div><h2 id="contact-sheet-title" className="v3-sr-only">{id?'Form kontak':'Contact form'}</h2><ContactForm lang={lang} onSuccess={requestClose}/>
+  useEffect(()=>{
+    const mq=window.matchMedia('(max-width: 720px), (pointer: coarse) and (max-width: 1100px)');const update=()=>{setMobile(mq.matches);gesture.current=null;dialogRef.current?.classList.remove('v31-dragging');dialogRef.current?.style.removeProperty('--v31-drag-height');dialogRef.current?.style.removeProperty('--v31-drag-shade');};
+    mq.addEventListener('change',update);return ()=>mq.removeEventListener('change',update);
+  },[]);
+  const snap=open=>{if(!open&&bodyRef.current)bodyRef.current.scrollTop=0;setExpanded(open);};
+  const pointerStart=e=>{
+    if(!mobile||closing||!e.isPrimary||e.button!==0)return;
+    suppressClick.current=false;
+    gesture.current={id:e.pointerId,y:e.clientY,height:dialogRef.current.getBoundingClientRect().height,moved:false};
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const pointerMove=e=>{
+    const start=gesture.current,dialog=dialogRef.current;if(!start||start.id!==e.pointerId||!dialog)return;
+    const delta=start.y-e.clientY;if(Math.abs(delta)>5)start.moved=true;
+    if(!start.moved)return;
+    const vh=window.innerHeight,peek=vh*.25,max=vh*.92;
+    const height=Math.max(vh*.10,Math.min(max,start.height+delta));
+    dialog.classList.add('v31-dragging');dialog.style.setProperty('--v31-drag-height',`${height}px`);dialog.style.setProperty('--v31-drag-shade',String(Math.max(0,Math.min(.66,(height-peek)/(max-peek)*.66))));
+  };
+  const pointerEnd=(e,cancelled=false)=>{
+    const start=gesture.current,dialog=dialogRef.current;if(!start||start.id!==e.pointerId)return;
+    gesture.current=null;
+    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
+    const height=dialog.getBoundingClientRect().height,delta=start.y-e.clientY;
+    dialog.classList.remove('v31-dragging');dialog.style.removeProperty('--v31-drag-height');dialog.style.removeProperty('--v31-drag-shade');
+    if(start.moved){suppressClick.current=true;if(!cancelled){if(!expanded&&delta< -45){requestClose();}else if(delta>35){snap(true);}else if(delta< -35){snap(false);}else snap(height>window.innerHeight*.58);}}
+  };
+  return <dialog ref={dialogRef} className={`v4-contact-sheet${mobile?' v31-mobile-sheet':''}${expanded?' is-expanded':''}${closing?' is-closing':''}`} aria-labelledby="contact-sheet-title" onCancel={e=>{e.preventDefault();requestClose();}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)requestClose();}}}>
+    <div className="v4-sheet-bar">{mobile?<button ref={handleRef} type="button" className="v31-sheet-grip" aria-expanded={expanded} aria-label={id?(expanded?'Kecilkan form kontak':'Buka form kontak'):(expanded?'Collapse contact form':'Expand contact form')} onPointerDown={pointerStart} onPointerMove={pointerMove} onPointerUp={e=>pointerEnd(e)} onPointerCancel={e=>pointerEnd(e,true)} onClick={()=>{if(suppressClick.current){suppressClick.current=false;return;}snap(!expanded);}} onKeyDown={e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();if(e.key==='ArrowUp')snap(true);else if(expanded)snap(false);else requestClose();}}}><span className="v4-sheet-handle" aria-hidden="true"/></button>:<><span className="v4-sheet-handle" aria-hidden="true"/><button type="button" autoFocus className="close-btn" aria-label={id?'Tutup form kontak':'Close contact form'} onClick={requestClose}>×</button></>}</div>
+    <h2 id="contact-sheet-title" className="v3-sr-only">{id?'Form kontak':'Contact form'}</h2>
+    <div className="v31-sheet-content" ref={bodyRef} inert={mobile&&!expanded}><ContactForm lang={lang} onSuccess={requestClose}/></div>
+    {mobile&&!expanded&&<button type="button" className="v31-peek-expand" aria-label={id?'Buka form kontak':'Expand contact form'} onClick={()=>snap(true)}/>}
   </dialog>;
 }
+function CursorEffect(){
+  const layer=useRef(null),ring=useRef(null);
+  useEffect(()=>{
+    const media=window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const host=layer.current,marker=ring.current;
+    const hide=()=>host.classList.remove('is-visible');
+    const move=e=>{if(!media.matches||e.pointerType!=='mouse'){hide();return;}if(e.target.closest?.('dialog[open]')){hide();return;}host.classList.add('is-visible');marker.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;marker.classList.toggle('is-interactive',Boolean(e.target.closest?.('a[href],button:not(:disabled),[role="button"],input,select,textarea')));};
+    const press=e=>{if(!media.matches||e.pointerType!=='mouse'||e.button!==0||e.target.closest?.('dialog[open]'))return;const wave=document.createElement('span');wave.className='v31-cursor-wave';wave.style.left=`${e.clientX}px`;wave.style.top=`${e.clientY}px`;host.appendChild(wave);wave.addEventListener('animationend',()=>wave.remove(),{once:true});};
+    const leave=e=>{if(!e.relatedTarget)hide();};
+    const change=()=>{if(!media.matches){hide();host.querySelectorAll('.v31-cursor-wave').forEach(wave=>wave.remove());}};
+    window.addEventListener('pointermove',move,{passive:true});window.addEventListener('pointerdown',press,{passive:true});document.addEventListener('pointerout',leave);window.addEventListener('blur',hide);media.addEventListener('change',change);
+    return ()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerdown',press);document.removeEventListener('pointerout',leave);window.removeEventListener('blur',hide);media.removeEventListener('change',change);host.querySelectorAll('.v31-cursor-wave').forEach(wave=>wave.remove());};
+  },[]);
+  return <div ref={layer} className="v31-cursor-layer" aria-hidden="true"><span ref={ring} className="v31-cursor-position"><span className="v31-cursor-ring"/></span></div>;
+}
+
 export default function App(){
   const [lang,setLang]=useState(readLanguage);
   const [theme,setTheme]=useState(readTheme);
@@ -680,7 +776,7 @@ export default function App(){
   const [filter,setFilter]=useState('all');
   const [stackFilter,setStackFilter]=useState(-1);
   const {active,progressRef}=usePageProgress();
-  usePortfolioScrollEffects(lang,filter,stackFilter);
+  usePortfolioScrollEffects(lang,stackFilter);
   const [menuOpen,setMenuOpen]=useState(false);
   const navRef=useRef(null);
   const menuToggleRef=useRef(null);
@@ -715,12 +811,13 @@ export default function App(){
   },[menuOpen]);
   const navLinks=[['#work',t.nav.work],['#about',t.nav.about],['#experience',lang==='id'?'Perjalanan':'Journey'],['#education',t.nav.education],['#stack',t.nav.stack],['#achievements',t.nav.achievements],['#community',t.nav.community]];
   return <>
+    <CursorEffect/>
     <div className="v3-scroll-progress" ref={progressRef} aria-hidden="true"/><a className="skip-link" href="#content">{t.skip}</a>
     <header className="site-header" id="top"><div className="shell header-row"><a href="#top" className="brand" onClick={()=>setMenuOpen(false)} aria-label={t.homeLabel}>nadila<span>.</span></a><nav id="main-navigation" ref={navRef} className={`main-nav${menuOpen?' main-nav--open':''}`} aria-label={t.navigationLabel}>{navLinks.map(([href,label])=><a href={href} key={href} aria-current={active===href.slice(1)?'location':undefined} onClick={()=>setMenuOpen(false)}>{label}</a>)}<a className="mobile-contact" href="#contact" onClick={()=>setMenuOpen(false)}>{t.nav.contact}</a></nav><div className="header-controls"><div className="language-control" role="group" aria-label={t.languageLabel}><button type="button" className={lang==='en'?'current':''} onClick={()=>setLang('en')} aria-pressed={lang==='en'}>EN</button><span aria-hidden="true">/</span><button type="button" className={lang==='id'?'current':''} onClick={()=>setLang('id')} aria-pressed={lang==='id'}>ID</button></div><button className="v4-theme-toggle" type="button" onClick={()=>setTheme(v=>v==='dark'?'light':'dark')} aria-pressed={theme==='dark'} aria-label={lang==='id'?'Mode gelap':'Dark mode'} title={lang==='id'?(theme==='dark'?'Tema terang':'Tema gelap'):(theme==='dark'?'Light mode':'Dark mode')}><InterfaceIcon kind={theme==='dark'?'sun':'moon'}/></button><a className="header-contact" href="#contact">{t.contactButton}<Arrow diagonal size={14}/></a><button ref={menuToggleRef} className="mobile-menu-toggle" type="button" aria-controls="main-navigation" aria-expanded={menuOpen} aria-label={menuOpen?t.menuClose:t.menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?'×':<><span/><span/></>}</button></div></div></header>
     <main id="content">
       <Hero t={t} lang={lang} onContact={()=>setContactOpen(true)} cvAvailable={cvAvailable}/>
       <WhatIDo lang={lang}/>
-      <section className="work-section v5-work" id="work" aria-labelledby="work-title"><div className="shell"><div className="section-heading work-heading"><div><SectionMark>{t.workEyebrow}</SectionMark><h2 id="work-title">{lang==='id'?'Jelajahi ':'Explore my '}<em>{lang==='id'?'karyaku.':'work.'}</em></h2></div><p>{t.workIntro}</p></div><WorkFilters filter={filter} setFilter={setFilter} lang={lang}/><WorkShowcaseTransition filter={filter} t={t} lang={lang} onPreview={setPreview}/></div></section>
+      <section className="work-section v5-work" id="work" aria-labelledby="work-title"><div className="shell"><div className="section-heading work-heading"><div><SectionMark>{t.workEyebrow}</SectionMark><h2 id="work-title">{lang==='id'?'Jelajahi ':'Explore my '}<em>{lang==='id'?'karyaku.':'work.'}</em></h2></div><p>{t.workIntro}</p></div><WorkFilters filter={filter} setFilter={setFilter} lang={lang}/><div className="v31-work-reveal"><WorkShowcaseTransition filter={filter} t={t} lang={lang} onPreview={setPreview}/></div></div></section>
       <section className="about-section shell section-padding" id="about" aria-labelledby="about-title"><div className="about-heading"><SectionMark>{t.aboutEyebrow}</SectionMark><h2 id="about-title">{t.aboutTitleA}<br/><em>{t.aboutTitleB}</em></h2></div><div className="about-text"><p className="about-lead">{t.aboutP1}</p><p>{t.aboutP2}</p><div className="about-principles"><span>{t.aboutSideTitle}</span>{t.aboutFocus.map((item,i)=><div key={i}><b>0{i+1}</b><span>{item}</span><Arrow diagonal size={14}/></div>)}</div></div></section>
       <Journey t={t} lang={lang}/>
       <Education t={t} lang={lang}/>
@@ -732,6 +829,6 @@ export default function App(){
       <section className="contact-section" id="contact" aria-labelledby="contact-title"><div className="shell contact-layout"><div><SectionMark>{t.contactEyebrow}</SectionMark><h2 id="contact-title">{t.contactA}<br/><em>{t.contactB}</em></h2><p className="v4-contact-intro">{t.contactText}</p><button type="button" className="primary-action v4-contact-cta" onClick={()=>setContactOpen(true)}>{lang==='id'?'Kirim pesan':'Send me a message'}<InterfaceIcon kind="message"/></button></div><div className="contact-right"><External href={LINKEDIN} className="contact-big-link v2-contact-link"><span className="v2-contact-label"><ContactMark type="linkedin"/><span>{t.contactLink}</span></span></External><External href={GITHUB} className="contact-big-link v2-contact-link"><span className="v2-contact-label"><ContactMark type="github"/><span>GitHub</span></span></External><a href={`mailto:${EMAIL}`} className="contact-big-link v2-email v2-contact-link"><span className="v2-contact-label"><ContactMark type="email"/><span>{EMAIL}</span></span><Arrow diagonal size={22}/></a>{cvAvailable && <a className="contact-big-link" href={CV_URL} download>{t.cv}<Arrow diagonal size={22}/></a>}</div></div></section>
     </main><footer className="footer shell"><span>© {new Date().getFullYear()} Nadila Eriani Afsri</span><span>{t.footerNote}</span><a href="#top">{t.backTop}<Arrow diagonal size={13}/></a></footer>
     {contactOpen && <ContactSheet lang={lang} onClose={closeContact}/>}
-    {preview && (preview.document && preview.images?.length===2 && ['HARMONITAS','SI BAPAK'].includes(preview.name)?<CopyrightFlip key={preview.image} preview={preview} t={t} lang={lang} onClose={closePreview}/>:<ImagePreview key={preview.image} preview={preview} t={t} lang={lang} onClose={closePreview}/>)}
+    {preview && (preview.document?<DocumentLightbox key={preview.image} preview={preview} t={t} lang={lang} onClose={closePreview}/>:<ImagePreview key={preview.image} preview={preview} t={t} lang={lang} onClose={closePreview}/>)}
   </>;
 }
