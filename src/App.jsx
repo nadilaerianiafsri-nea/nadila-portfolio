@@ -248,13 +248,17 @@ function ImagePreview({preview,t,lang,onClose}) {
   const documentScrollRef=useRef(null);
   const images=preview.images?.length ? preview.images : [preview.image];
   const count=images.length;
+  const isProjectGallery=isProject && count>1;
+  const [galleryLoadState,setGalleryLoadState]=useState({});
   const [index,setIndex]=useState(0);
   const [failedImage,setFailedImage]=useState(null);
   const [documentFit,setDocumentFit]=useState(true);
   const [autoPaused,setAutoPaused]=useState(false);
   const [reducedMotion,setReducedMotion]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [pageVisible,setPageVisible]=useState(()=>!document.hidden);
-  const canAutoPlay=isProject && count>1 && !reducedMotion;
+  const canAutoPlay=isProjectGallery && !reducedMotion;
+  const currentReady=Boolean(galleryLoadState[images[index]]);
+  const nextReady=Boolean(galleryLoadState[images[(index+1)%count]]);
   const autoPlaying=canAutoPlay && !autoPaused && pageVisible;
   useEffect(()=>{
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -265,10 +269,10 @@ function ImagePreview({preview,t,lang,onClose}) {
     return ()=>{media.removeEventListener('change',updateMotion);document.removeEventListener('visibilitychange',updateVisibility);};
   },[]);
   useEffect(()=>{
-    if(!autoPlaying)return;
-    const timer=window.setTimeout(()=>setIndex(current=>(current+1)%count),2500);
+    if(!autoPlaying || !currentReady || !nextReady)return;
+    const timer=window.setTimeout(()=>setIndex(current=>(current+1)%count),1500);
     return ()=>window.clearTimeout(timer);
-  },[autoPlaying,count,index]);
+  },[autoPlaying,count,index,currentReady,nextReady]);
   const image=images[index];
   useEffect(()=>{if(isDocument && documentScrollRef.current)documentScrollRef.current.scrollTo({top:0,left:0,behavior:'instant'});},[index,isDocument,documentFit]);
   const move=useCallback(delta=>{
@@ -322,7 +326,9 @@ function ImagePreview({preview,t,lang,onClose}) {
       <div className="image-dialog-header"><div><span className="tiny-label">{isProject?CASE_LABELS[lang].title:isDocument?t.documentTitle:t.previewTitle}</span><h2 id="preview-title">{preview.name}</h2>{isProject && <p className="v2-case-meta">{localize(preview.project.role,lang)} · {preview.project.year}</p>}</div><button ref={closeRef} type="button" className="close-btn" onClick={onClose} aria-label={isDocument?t.documentClose:t.imageClose}>×</button></div>
       {isDocument && <div className="v2-document-toolbar" role="group" aria-label={t.documentPages}><button type="button" aria-pressed={documentFit} onClick={()=>setDocumentFit(true)}>{t.documentFit}</button><button type="button" aria-pressed={!documentFit} onClick={()=>setDocumentFit(false)}>{t.documentRead}</button></div>}
       <div className={isProject&&count>1?"v2-gallery-frame":"v2-gallery-frame--plain"}>
-      <div ref={isDocument?documentScrollRef:undefined} className={`image-dialog-image${count>1?" v2-swipe-area":""}${isProject&&count>1?" v2-auto-gallery":""}${isDocument&&!documentFit?" v2-document-reading":""}`} onTouchStart={startSwipe} onTouchMove={trackSwipe} onTouchEnd={endSwipe} onTouchCancel={()=>{touchStartRef.current=null;}} onClick={()=>setAutoPaused(true)}>{failedImage===image?<p>{t.imageUnavailable}</p>:<img key={image} src={image} alt={`${preview.name} — ${isDocument?t.documentPage:t.imageCount} ${index+1}`} onError={()=>setFailedImage(image)}/>}</div>
+      <div ref={isDocument?documentScrollRef:undefined} className={`image-dialog-image${count>1?" v2-swipe-area":""}${isProject&&count>1?" v2-auto-gallery":""}${isDocument&&!documentFit?" v2-document-reading":""}`} onTouchStart={startSwipe} onTouchMove={trackSwipe} onTouchEnd={endSwipe} onTouchCancel={()=>{touchStartRef.current=null;}} onClick={()=>setAutoPaused(true)}>{isProjectGallery ? images.map((file,i)=><div key={file} className={`v2-gallery-slide${i===index?' is-active':''}`} aria-hidden={i!==index}>
+        {galleryLoadState[file]==='error' ? <p>{t.imageUnavailable}</p> : <img src={file} alt={`${preview.name} — ${t.imageCount} ${i+1}`} loading="eager" decoding="async" onLoad={()=>setGalleryLoadState(current=>current[file]==='ready'?current:{...current,[file]:'ready'})} onError={()=>setGalleryLoadState(current=>({...current,[file]:'error'}))}/>}
+      </div>) : failedImage===image?<p>{t.imageUnavailable}</p>:<img key={image} src={image} alt={`${preview.name} — ${isDocument?t.documentPage:t.imageCount} ${index+1}`} onError={()=>setFailedImage(image)}/>}</div>
       {count>1 && <div className="v2-gallery-dots" role="group" aria-label={isDocument?t.documentPage:t.imageCount}>
         {images.map((file,i)=><button key={file} type="button" className="v2-gallery-dot" aria-current={i===index?'true':undefined} aria-label={`${isDocument?t.documentPage:t.imageCount} ${i+1} / ${count}${canAutoPlay ? (lang==='id'?' — pilih dan jeda putar otomatis':' — select and pause autoplay') : ''}`} title={`${isDocument?t.documentPage:t.imageCount} ${i+1} / ${count}`} onFocus={()=>setAutoPaused(true)} onClick={()=>selectSlide(i)}><span aria-hidden="true"/></button>)}
         <span className="v2-gallery-status" aria-live={autoPlaying?'off':'polite'}>{isDocument?t.documentPage:t.imageCount} {index+1} / {count}</span>
