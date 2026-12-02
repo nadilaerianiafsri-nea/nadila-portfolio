@@ -266,7 +266,7 @@ function ImagePreview({preview,t,lang,onClose}) {
   },[]);
   useEffect(()=>{
     if(!autoPlaying)return;
-    const timer=window.setTimeout(()=>setIndex(current=>(current+1)%count),4000);
+    const timer=window.setTimeout(()=>setIndex(current=>(current+1)%count),2500);
     return ()=>window.clearTimeout(timer);
   },[autoPlaying,count,index]);
   const image=images[index];
@@ -321,13 +321,14 @@ function ImagePreview({preview,t,lang,onClose}) {
     <div ref={dialogRef} onWheel={()=>setAutoPaused(true)} className={`image-dialog${isProject ? " v2-case-dialog" : ""}${isDocument ? " v2-document-dialog" : ""}`} role="dialog" aria-modal="true" aria-labelledby="preview-title" aria-describedby="preview-desc">
       <div className="image-dialog-header"><div><span className="tiny-label">{isProject?CASE_LABELS[lang].title:isDocument?t.documentTitle:t.previewTitle}</span><h2 id="preview-title">{preview.name}</h2>{isProject && <p className="v2-case-meta">{localize(preview.project.role,lang)} · {preview.project.year}</p>}</div><button ref={closeRef} type="button" className="close-btn" onClick={onClose} aria-label={isDocument?t.documentClose:t.imageClose}>×</button></div>
       {isDocument && <div className="v2-document-toolbar" role="group" aria-label={t.documentPages}><button type="button" aria-pressed={documentFit} onClick={()=>setDocumentFit(true)}>{t.documentFit}</button><button type="button" aria-pressed={!documentFit} onClick={()=>setDocumentFit(false)}>{t.documentRead}</button></div>}
+      <div className={isProject&&count>1?"v2-gallery-frame":"v2-gallery-frame--plain"}>
       <div ref={isDocument?documentScrollRef:undefined} className={`image-dialog-image${count>1?" v2-swipe-area":""}${isProject&&count>1?" v2-auto-gallery":""}${isDocument&&!documentFit?" v2-document-reading":""}`} onTouchStart={startSwipe} onTouchMove={trackSwipe} onTouchEnd={endSwipe} onTouchCancel={()=>{touchStartRef.current=null;}} onClick={()=>setAutoPaused(true)}>{failedImage===image?<p>{t.imageUnavailable}</p>:<img key={image} src={image} alt={`${preview.name} — ${isDocument?t.documentPage:t.imageCount} ${index+1}`} onError={()=>setFailedImage(image)}/>}</div>
       {count>1 && <div className="v2-gallery-dots" role="group" aria-label={isDocument?t.documentPage:t.imageCount}>
         {images.map((file,i)=><button key={file} type="button" className="v2-gallery-dot" aria-current={i===index?'true':undefined} aria-label={`${isDocument?t.documentPage:t.imageCount} ${i+1} / ${count}${canAutoPlay ? (lang==='id'?' — pilih dan jeda putar otomatis':' — select and pause autoplay') : ''}`} title={`${isDocument?t.documentPage:t.imageCount} ${i+1} / ${count}`} onFocus={()=>setAutoPaused(true)} onClick={()=>selectSlide(i)}><span aria-hidden="true"/></button>)}
         <span className="v2-gallery-status" aria-live={autoPlaying?'off':'polite'}>{isDocument?t.documentPage:t.imageCount} {index+1} / {count}</span>
       </div>}
-      {count>1 && <p className="v2-swipe-hint">{isDocument?t.documentSwipe:t.swipeHint}</p>}
-      {canAutoPlay && !autoPaused && <p className="v2-autoplay-hint">{lang==='id'?'Berganti otomatis · Tekan gambar atau titik untuk menjeda.':'Auto-playing · Select the image or a dot to pause.'}</p>}
+      </div>
+      {count>1 && !isProject && <p className="v2-swipe-hint">{isDocument?t.documentSwipe:t.swipeHint}</p>}
       <div className="image-dialog-bottom"><p id="preview-desc">{isDocument?(preview.selectedPages?t.documentSelected:t.documentDescription):t.imageDescription}</p>{!isProject && preview.href && <a href={preview.href} target="_blank" rel="noopener noreferrer">{t.website}<Arrow diagonal size={15}/></a>}</div>
       {isProject && <ProjectCaseStudy project={preview.project} t={t} lang={lang}/>}
     </div>
