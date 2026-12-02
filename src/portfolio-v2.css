@@ -428,3 +428,48 @@
   .language-control button { padding:4px; }
   .v2-gallery-controls button { padding-inline:5px; }
 }
+
+
+/* Revision 15: document cards use the existing project preview and gallery. */
+.v2-document-preview { border-bottom:1px solid var(--line); background:var(--soft); }
+.v2-document-stage {
+  height:clamp(235px,28vw,340px); padding:20px 20px 52px;
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+}
+.v2-document-stage img {
+  display:block; max-width:100%; max-height:100%; width:auto; height:auto;
+  object-fit:contain; box-shadow:0 3px 13px #00000012;
+  transition:transform .25s ease;
+}
+.v2-document-fallback { color:var(--secondary); font-size:13px; }
+.v2-document-preview .preview-label {
+  max-width:calc(100% - 24px); min-height:44px; right:12px; bottom:10px;
+  transition:background-color .2s ease,color .2s ease,transform .2s ease;
+}
+.v2-document-preview .preview-label svg { flex-shrink:0; }
+.v2-document-preview:focus-visible { outline:2px solid var(--green); outline-offset:-4px; }
+@media (hover:hover) and (pointer:fine) {
+  .v2-document-preview:hover .preview-label { background:var(--green); color:var(--paper); transform:scale(1.035); }
+  .v2-document-preview:hover .v2-document-stage img { transform:translateY(-4px); }
+}
+.v2-document-preview:active .preview-label { background:var(--green); color:var(--paper); transform:scale(.97); }
+/* Keep controls in DOM order. Scroll portrait pages inside the same dialog. */
+.v2-document-dialog { display:flex; flex-direction:column; min-width:0; overflow:auto; }
+.v2-document-dialog .image-dialog-image {
+  display:block; flex:0 1 auto; min-height:100px; max-height:58vh; max-height:58dvh;
+  overflow:auto; overscroll-behavior:contain; background:var(--soft);
+}
+.v2-document-dialog .image-dialog-image img {
+  display:block; width:min(100%,800px); height:auto; max-height:none; max-width:100%;
+  object-fit:contain; margin-inline:auto;
+}
+.v2-document-dialog .v2-gallery-count { white-space:normal; text-align:center; }
+@media (max-width:720px) {
+  .v2-document-stage { height:250px; padding:14px 14px 58px; }
+  .v2-document-dialog .image-dialog-image { max-height:52vh; max-height:52dvh; }
+  .v2-document-dialog .v2-gallery-controls { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+  .v2-document-dialog .v2-gallery-count { max-width:70px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .v2-document-stage img,.v2-document-preview .preview-label { transition:none !important; transform:none !important; }
+}
