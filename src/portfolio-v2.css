@@ -622,3 +622,29 @@
 @media (prefers-reduced-motion:reduce) {
   .v2-gallery-frame .v2-gallery-dot > span { transition:none !important; }
 }
+
+
+/* Revision 21: GSAP ScrollTrigger enhancement, normal-flow fallback by default. */
+@media (min-width:1100px) and (min-height:780px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .v2-scroll-enabled .v2-scroll-panel { min-width:0; }
+  .v2-scroll-enabled .v2-scroll-viewport {
+    width:100%; min-width:0; overflow:hidden; overflow:clip; padding:5px 0 18px;
+  }
+  .v2-scroll-enabled .project-grid {
+    position:relative; display:flex; width:max-content; max-width:none;
+    align-items:stretch; gap:26px;
+  }
+  .v2-scroll-enabled .project-grid > .project-card {
+    flex:0 0 clamp(350px,34vw,460px); width:clamp(350px,34vw,460px);
+    max-width:none; min-width:0;
+  }
+  .v2-scroll-enabled .project-body { padding:22px 24px 24px; }
+  .v2-scroll-enabled .project-body .v2-project-title { font-size:clamp(26px,2.2vw,32px); }
+  .v2-scroll-enabled .project-body > p { min-height:0; }
+  .v2-scroll-enabled .project-bottom { flex-direction:column; align-items:stretch; gap:12px; margin-top:16px; padding-top:14px; }
+  .v2-scroll-enabled .project-stack { max-width:100%; }
+  .v2-scroll-enabled .project-card .project-image-stage { aspect-ratio:16 / 9; }
+  .v2-focus-sequence { display:grid; grid-template-columns:minmax(0,1fr); }
+  .v2-focus-sequence > span { grid-area:1 / 1; }
+  .v2-focus-sequence > div { grid-area:2 / 1; border-bottom:1px solid var(--line); min-width:0; }
+}

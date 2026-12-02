@@ -1,4 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const BASE = import.meta.env.BASE_URL;
 const LANGUAGE_KEY = 'nadila-portfolio-language';
@@ -160,14 +164,18 @@ function ProjectCard({ project, t, lang, onPreview, index }) {
 function ProjectGroup({ id, title, intro, projects, t, lang, onPreview }) {
   return (
     <section className={`v2-project-group v2-project-group--${id}`} aria-labelledby={`${id}-projects-title`}>
-      <div className="v2-project-group-heading">
-        <h3 id={`${id}-projects-title`}>{title}<span className="project-dot">.</span></h3>
-        <p>{intro}</p>
-      </div>
-      <div className="project-grid">
-        {projects.map(project => (
-          <ProjectCard key={project.id} project={project} index={PROJECTS.indexOf(project)} t={t} lang={lang} onPreview={onPreview}/>
-        ))}
+      <div className="v2-scroll-panel">
+        <div className="v2-project-group-heading">
+          <h3 id={`${id}-projects-title`}>{title}<span className="project-dot">.</span></h3>
+          <p>{intro}</p>
+        </div>
+        <div className="v2-scroll-viewport">
+          <div className="project-grid">
+            {projects.map(project => (
+              <ProjectCard key={project.id} project={project} index={PROJECTS.indexOf(project)} t={t} lang={lang} onPreview={onPreview}/>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -340,8 +348,90 @@ function ImagePreview({preview,t,lang,onClose}) {
     </div>
   </div>;
 }
+// Revision 21: one scroll-driven effect per section. All content stays in
+// normal flow on small/short screens and when reduced motion is requested.
+function usePortfolioScrollEffects(lang) {
+  useLayoutEffect(()=>{
+    const media=gsap.matchMedia();
+    let disposed=false;
+    media.add('(min-width: 1100px) and (min-height: 780px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',()=>{
+      const cleanups=[];
+      const hero=document.querySelector('.hero');
+      const back=hero?.querySelector('.hero-photo-back');
+      if(hero && back) {
+        gsap.to(back,{y:72,ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom top',scrub:0.55,invalidateOnRefresh:true}});
+      }
+
+      // Each existing project group has its own short horizontal track, so
+      // academic projects and featured projects remain clearly separated.
+      document.querySelectorAll('.v2-project-group').forEach(group=>{
+        const panel=group.querySelector('.v2-scroll-panel');
+        const viewport=group.querySelector('.v2-scroll-viewport');
+        const track=group.querySelector('.project-grid');
+        if(!panel || !viewport || !track)return;
+        group.classList.add('v2-scroll-enabled');
+        const distance=()=>Math.max(0,track.scrollWidth-viewport.clientWidth);
+        // A tall card must not hide links below the viewport while pinned.
+        if(distance()<1 || panel.offsetHeight>window.innerHeight-48){
+          group.classList.remove('v2-scroll-enabled');
+          return;
+        }
+        const tween=gsap.to(track,{
+          x:()=>-distance(),ease:'none',
+          scrollTrigger:{trigger:panel,start:'top 24px',end:()=>`+=${Math.max(1,distance())}`,pin:true,pinSpacing:true,scrub:0.45,anticipatePin:1,invalidateOnRefresh:true}
+        });
+        // Keyboard users can reach a card even when it is initially clipped.
+        const focusCard=event=>{
+          const card=event.target.closest('.project-card');
+          const trigger=tween.scrollTrigger;
+          if(!card || !trigger || !track.contains(card))return;
+          viewport.scrollLeft=0;
+          const box=card.getBoundingClientRect();
+          const frame=viewport.getBoundingClientRect();
+          if(box.left>=frame.left-2 && box.right<=frame.right+2)return;
+          const length=distance();
+          if(length<1)return;
+          const offset=card.offsetLeft-(viewport.clientWidth-card.offsetWidth)/2;
+          const progress=gsap.utils.clamp(0,1,offset/length);
+          window.scrollTo({top:trigger.start+(trigger.end-trigger.start)*progress,behavior:'instant'});
+          ScrollTrigger.update();
+          tween.progress(progress);
+        };
+        track.addEventListener('focusin',focusCard);
+        cleanups.push(()=>{track.removeEventListener('focusin',focusCard);group.classList.remove('v2-scroll-enabled');viewport.scrollLeft=0;});
+      });
+
+      // Reuse the three existing About Me focus statements, without adding
+      // duplicate copy or changing the biography. One focus appears at a time.
+      const about=document.querySelector('#about');
+      const focus=about?.querySelector('.about-principles');
+      const rows=focus ? Array.from(focus.querySelectorAll(':scope > div')) : [];
+      if(about && focus && rows.length>1){
+        focus.classList.add('v2-focus-sequence');
+        if(about.offsetHeight<=window.innerHeight-48){
+          gsap.set(rows,{opacity:0,y:12});
+          gsap.set(rows[0],{opacity:1,y:0});
+          const timeline=gsap.timeline({scrollTrigger:{trigger:about,start:'top 24px',end:()=>`+=${Math.round(window.innerHeight*1.1)}`,pin:true,pinSpacing:true,scrub:0.45,anticipatePin:1,invalidateOnRefresh:true}});
+          timeline.to(rows[0],{opacity:1,duration:0.5});
+          rows.slice(1).forEach((row,i)=>{
+            timeline.to(rows[i],{opacity:0,y:-12,duration:0.22,ease:'power1.inOut'});
+            timeline.to(row,{opacity:1,y:0,duration:0.28,ease:'power1.out'},'<');
+            timeline.to(row,{opacity:1,duration:0.5});
+          });
+          cleanups.push(()=>focus.classList.remove('v2-focus-sequence'));
+        }else focus.classList.remove('v2-focus-sequence');
+      }
+      return ()=>cleanups.forEach(cleanup=>cleanup());
+    });
+    // Pin positions depend on actual font metrics; refresh after fonts settle.
+    document.fonts?.ready.then(()=>{if(!disposed)ScrollTrigger.refresh();});
+    return ()=>{disposed=true;media.revert();};
+  },[lang]);
+}
+
 export default function App(){
   const [lang,setLang]=useState(readLanguage);
+  usePortfolioScrollEffects(lang);
   const [menuOpen,setMenuOpen]=useState(false);
   const navRef=useRef(null);
   const menuToggleRef=useRef(null);
