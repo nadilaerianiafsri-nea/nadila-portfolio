@@ -83,7 +83,7 @@
 /* Gallery polish: reuse the existing palette, typefaces and controls. */
 .project-card { min-width:0; transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
 .project-image-action { cursor:pointer; }
-.project-card--gallery .preview-label,
+.project-card .preview-label,
 .v2-gallery-controls button,
 .v2-gallery-fallback,
 .image-dialog .close-btn {
@@ -104,7 +104,7 @@
 .project-card:focus-within { border-color:var(--green); }
 @media (hover:hover) and (pointer:fine) {
   .project-card:hover { transform:translateY(-4px); border-color:var(--green); box-shadow:0 10px 42px #4f56401a; }
-  .project-card--gallery .project-image-action:hover .preview-label,
+  .project-card .project-image-action:hover .preview-label,
   .v2-gallery-controls button:hover,
   .v2-gallery-fallback:hover,
   .image-dialog .close-btn:hover { background:var(--green); color:var(--paper); border-color:var(--green); transform:scale(1.035); }
@@ -120,7 +120,7 @@
   .v2-gallery-controls { gap:8px; padding:10px 0; }
   .v2-gallery-controls button { min-width:0; padding:8px 10px; }
   .image-dialog-bottom { flex-wrap:wrap; gap:4px 12px; }
-  .project-card--gallery .preview-label { min-height:44px; display:inline-flex; align-items:center; }
+  .project-card .preview-label { min-height:44px; display:inline-flex; align-items:center; }
 }
 @media (max-width:440px) {
   .image-dialog { padding:12px; }
@@ -129,7 +129,7 @@
   .v2-gallery-count { font-size:11px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .project-card, .project-image-action .browser-shell, .project-card--gallery .preview-label,
+  .project-card, .project-image-action .browser-shell, .project-card .preview-label,
   .v2-gallery-controls button, .v2-gallery-fallback, .image-dialog .close-btn { transition:none !important; animation:none !important; transform:none !important; }
 }
 
@@ -175,4 +175,26 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: center;
+}
+
+/* Revision 08: project preview feedback and one copyright-section link. */
+.project-card .project-image-action:active .preview-label {
+  transform:scale(.97); background:var(--green); color:var(--paper);
+}
+.v2-rights-footer {
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  margin-top:26px; text-align:center; min-width:0;
+}
+.v2-rights-footer .project-visit {
+  max-width:100%; white-space:normal; overflow-wrap:anywhere;
+  justify-content:center; font-size:13px; cursor:pointer; text-underline-offset:4px;
+}
+.v2-rights-footer .project-visit svg { flex-shrink:0; }
+.v2-rights-footer p { margin:0; color:var(--secondary); font-size:12px; line-height:1.7; }
+@media (hover:hover) and (pointer:fine) {
+  .v2-rights-footer .project-visit:hover { color:var(--coral); text-decoration:underline; }
+}
+@media (max-width:720px) {
+  .v2-rights-footer { margin-top:20px; padding:0 4px; }
+  .v2-rights-footer .project-visit { min-height:44px; }
 }
