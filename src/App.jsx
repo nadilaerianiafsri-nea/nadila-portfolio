@@ -99,8 +99,6 @@ const CASE_LABELS = {
   id: { title:'STUDI KASUS PROYEK', overview:'Ringkasan proyek', contribution:'Kontribusi saya', features:'Fitur utama', approach:'Pendekatan teknis', technologies:'Teknologi & metode', links:'Tautan proyek' },
 };
 const FEATURED_PROJECT_IDS = new Set(['sibapak', 'library', 'pasihperda', 'harmonitas']);
-const FEATURED_PROJECTS = PROJECTS.filter(project => FEATURED_PROJECT_IDS.has(project.id));
-const ACADEMIC_PROJECTS = PROJECTS.filter(project => !FEATURED_PROJECT_IDS.has(project.id));
 
 const RIGHTS = [
   {id:'harmonitas-rights', documentPreview:{thumbnail:'harmonitas-thumb.webp', pages:['harmonitas-1.webp','harmonitas-2.webp'], label:bilingual('View Copyright Certificate','Lihat Surat Hak Cipta')}, name:'HARMONITAS', subtitle:'Harmonisasi dan Fasilitasi Ranperda dan Ranperkada Tuntas', number:'001534461'},
@@ -150,39 +148,6 @@ function ContactMark({type}) {
 }
 function SectionMark({children}) { return <div className="section-mark">{children}</div>; }
 function External({ href, children, className='project-visit' }) {return href ? <a className={className} href={href} target="_blank" rel="noopener noreferrer">{children}<Arrow diagonal size={15}/></a> : null;}
-function ProjectCard({ project, t, lang, onPreview, index }) {
-  const [failed, setFailed] = useState(false);
-  const name = localize(project.name,lang);
-  const image = `${project.gallery ? PROJECT_IMAGE_ROOT : IMAGE_ROOT}${project.image}`;
-  const images = project.gallery?.map(file => `${PROJECT_IMAGE_ROOT}${file}`) || [image];
-  const previewLabel = images.length > 1 ? `${t.gallery} (${images.length})` : t.enlarge;
-  const openGallery = () => onPreview({name,image,images,href:project.live,project});
-  return <article className={`project-card project-card--${project.id}${project.gallery ? " project-card--gallery" : ""}`}>
-    {!failed ? <button type="button" className="project-image-action" onClick={openGallery} aria-label={`${previewLabel}: ${name}`}>
-      <div className="project-image-stage"><div className="browser-shell"><div className="browser-shell-bar"><span className="browser-lights"><i/><i/><i/></span><span>{project.live ? new URL(project.live).hostname : name}</span><span className="browser-shell-dummy"/></div><img src={image} alt={name} loading="lazy" onError={()=>setFailed(true)}/></div></div>
-    </button> : <button type="button" className="project-image-action v2-project-placeholder" onClick={openGallery} aria-label={`${previewLabel}: ${name}`}><span>{String(index+1).padStart(2,'0')} / {t.noImage}</span><strong>{name}<i>.</i></strong><small>{project.year}</small></button>}
-    <div className="project-body"><div className="project-meta"><span>{String(index+1).padStart(2,'0')} / {localize(project.role,lang)}</span><span>{project.year}</span></div><h4 className="v2-project-title">{name}<span className="project-dot">.</span></h4><p>{localize(project.description,lang)}</p><div className="project-bottom">{project.stack.length>0 && <div className="project-stack" aria-label={t.nav.stack}>{project.stack.map(item=><span className="v2-tech-chip" key={item}><TechnologyMark name={item}/>{item}</span>)}</div>}<div className="v2-links"><External href={project.live}>{t.website}</External><External href={project.article}>{t.article}</External>{project.repositories?.map(repo=><External key={repo.url} href={repo.url}>{localize(repo.label,lang)}</External>)}</div></div></div>
-  </article>;
-}
-function ProjectGroup({ id, title, intro, projects, t, lang, onPreview }) {
-  return (
-    <section className={`v2-project-group v2-project-group--${id}`} aria-labelledby={`${id}-projects-title`}>
-      <div className="v2-scroll-panel">
-        <div className="v2-project-group-heading">
-          <h3 id={`${id}-projects-title`}>{title}<span className="project-dot">.</span></h3>
-          <p>{intro}</p>
-        </div>
-        <div className="v2-scroll-viewport">
-          <div className="project-grid">
-            {projects.map(project => (
-              <ProjectCard key={project.id} project={project} index={PROJECTS.indexOf(project)} t={t} lang={lang} onPreview={onPreview}/>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 function EvidenceImage({file,name,t,onPreview}) {
   const [failed,setFailed] = useState(false);
   const image = `${IMAGE_ROOT}${file}`;
@@ -357,7 +322,7 @@ function usePortfolioScrollEffects(lang, filter, stackFilter) {
     const media=gsap.matchMedia();
     let disposed=false;
     media.add('(prefers-reduced-motion: no-preference)',context=>{
-      const selectors=['.work-heading','.v2-project-group-heading','.project-card','.about-heading','.about-text','.timeline-item','.stack-heading','.stack-row','.v2-section .section-heading','.v2-evidence-card','.contact-layout > div','.v4-education-card','.v4-education-heading'];
+      const selectors=['.work-heading','.v5-showcase','.about-heading','.about-text','.timeline-item','.stack-heading','.stack-row','.v2-section .section-heading','.v2-evidence-card','.contact-layout > div','.v4-education-card','.v4-education-heading'];
       // Animate only as elements enter, not while they are off screen. Content
       // remains visible if a trigger fails or the user navigates by keyboard.
       context.add('reveal',batch=>gsap.fromTo(batch,{y:22,opacity:0.45},{y:0,opacity:1,duration:0.62,stagger:0.08,ease:'power3.out',overwrite:'auto',clearProps:'transform,opacity'}));
@@ -427,26 +392,69 @@ function Hero({t,lang}){
 function Education({t,lang}){
   return <section className="v4-education shell section-padding" id="education" aria-labelledby="education-title"><div className="v4-education-heading"><SectionMark>{t.eduEyebrow}</SectionMark><h2 id="education-title">{t.eduHeading}</h2></div><article className="v4-education-card"><div className="v4-edu-top"><div><span className="v4-edu-date">{t.eduDate}</span><h3>{t.eduCompany}</h3><p className="v4-edu-degree">{t.eduTitle}</p></div><div className="v4-edu-gpa"><span>{t.eduGpa}</span><strong>{lang==='id'?'3,92 / 4,00':'3.92 / 4.00'}</strong></div></div><p>{t.eduDesc}</p><div className="v4-edu-areas"><span>{t.eduAreas}</span><div>{t.eduTopics.map(topic=><span key={topic}>{topic}</span>)}</div></div></article></section>;
 }
-function MovingTypography({lang}){
-  const [paused,setPaused]=useState(false);
-  const reduced=useMotionPreference();
-  const words=lang==='id'?['Pengembangan Web','Analisis Data','Solusi Digital']:['Web Development','Data Analytics','Digital Solutions'];
-  return <div className={`v3-marquee${paused||reduced?' is-paused':''}`}>
-    <div className="v3-marquee-window"><div className="v3-marquee-track"><span>{words.map(word=><span key={word}>{word}<i aria-hidden="true"> · </i></span>)}</span><span aria-hidden="true">{words.map(word=><span key={word}>{word}<i> · </i></span>)}</span></div></div>
-    {!reduced&&<button type="button" className="v3-marquee-control" aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?(lang==='id'?'Lanjutkan':'Play'):(lang==='id'?'Jeda':'Pause')}</button>}
+const WORK_FILTERS=[['all','All','Semua'],['institutional','Institutional','Instansi'],['academic','Academic','Akademik']];
+function matchesWork(project,filter){
+  return filter==='all'||(filter==='institutional'?FEATURED_PROJECT_IDS.has(project.id):!FEATURED_PROJECT_IDS.has(project.id));
+}
+// Shortest circular distance keeps the neighboring cards on either side.
+function circularOffset(index,active,count){
+  let offset=index-active;
+  if(offset>count/2)offset-=count;
+  if(offset<-count/2)offset+=count;
+  return offset;
+}
+function WorkFilters({filter,setFilter,lang}){
+  const active=WORK_FILTERS.findIndex(([id])=>id===filter);
+  return <div className="v5-category-nav" role="group" aria-label={lang==='id'?'Kategori proyek':'Project categories'} onKeyDown={event=>{
+    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();const next=(active+(event.key==='ArrowRight'?1:-1)+WORK_FILTERS.length)%WORK_FILTERS.length;
+    setFilter(WORK_FILTERS[next][0]);event.currentTarget.querySelectorAll('button')[next]?.focus({preventScroll:true});
+  }}>
+    {WORK_FILTERS.map(([id,en,ind],index)=><button key={id} type="button" className="v5-category" style={{'--category-offset':circularOffset(index,active,WORK_FILTERS.length)}} aria-pressed={filter===id} onClick={()=>setFilter(id)}><span>{lang==='id'?ind:en}</span></button>)}
   </div>;
 }
-const WORK_FILTERS=[['all','All','Semua'],['institutional','Institutional','Instansi'],['academic','Academic','Akademik'],['web','Web','Web'],['data','AI & Data','AI & Data'],['gis','GIS','SIG']];
-function matchesWork(project,filter){
-  if(filter==='all')return true;
-  if(filter==='institutional')return FEATURED_PROJECT_IDS.has(project.id);
-  if(filter==='academic')return !FEATURED_PROJECT_IDS.has(project.id);
-  if(filter==='data')return ['hoax','forecast'].includes(project.id);
-  if(filter==='gis')return project.id==='gis';
-  return !['hoax','forecast','gis'].includes(project.id); // Primary Web category.
+function ShowcaseImage({project,name,t}){
+  const [failed,setFailed]=useState(false);
+  const src=`${project.gallery?PROJECT_IMAGE_ROOT:IMAGE_ROOT}${project.image}`;
+  return failed?<span className="v5-image-fallback"><strong>{name}</strong><small>{t.imageUnavailable}</small></span>:<img src={src} alt={name} draggable={false} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>;
 }
-function WorkFilters({filter,setFilter,lang,count}){
-  return <div className="v3-filter-row"><div className="v3-filters" role="group" aria-label={lang==='id'?'Filter proyek':'Project filters'}>{WORK_FILTERS.map(([id,en,ind])=><button key={id} type="button" aria-pressed={filter===id} onClick={()=>setFilter(id)}>{lang==='id'?ind:en}</button>)}</div><span className="v3-filter-count" role="status">{count} {lang==='id'?'proyek':'projects'}</span></div>;
+function ProjectShowcase({projects,t,lang,onPreview}){
+  const [active,setActive]=useState(0);
+  const gesture=useRef(null),suppressClick=useRef(0);
+  const count=projects.length;
+  const project=projects[active];
+  const name=localize(project.name,lang);
+  const move=direction=>setActive(current=>(current+direction+count)%count);
+  const open=()=>{const image=`${project.gallery?PROJECT_IMAGE_ROOT:IMAGE_ROOT}${project.image}`;onPreview({name,image,images:project.gallery?.map(file=>`${PROJECT_IMAGE_ROOT}${file}`)||[image],href:project.live,project});};
+  const keyNavigation=event=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    event.preventDefault();if(event.key==='Home')setActive(0);else if(event.key==='End')setActive(count-1);else move(event.key==='ArrowRight'?1:-1);
+  };
+  return <div className="v5-showcase" role="region" aria-label={lang==='id'?'Galeri proyek pilihan':'Selected project showcase'}>
+    <div className="v5-coverflow-stage" tabIndex={0} aria-label={lang==='id'?'Geser atau gunakan tombol panah untuk memilih proyek':'Swipe or use arrow keys to select a project'} onKeyDown={keyNavigation}
+      onPointerDown={event=>{if(event.isPrimary&&event.button===0)gesture.current={x:event.clientX,y:event.clientY};}}
+      onPointerUp={event=>{const direction=swipeDirection(gesture.current,event);gesture.current=null;if(direction){suppressClick.current=Date.now()+350;move(direction);}}}
+      onPointerCancel={()=>{gesture.current=null;}}>
+      {projects.map((item,index)=>{
+        const offset=circularOffset(index,active,count),distance=Math.abs(offset),visible=distance<=2,selected=index===active;
+        const itemName=localize(item.name,lang);
+        return <button key={item.id} className={`v5-coverflow-card${selected?' is-active':''}${visible?'':' is-outside'}`} type="button" style={{'--slide-offset':offset,'--slide-scale':distance===0?1:distance===1?.82:.64,'--slide-opacity':distance===0?1:distance===1?.76:.52,zIndex:10-Math.min(distance,5)}} tabIndex={visible?0:-1} aria-hidden={!visible||undefined} aria-current={selected?'true':undefined} aria-label={`${selected?t.enlarge:(lang==='id'?'Pilih proyek':'Select project')}: ${itemName}`} onClick={()=>{if(Date.now()<suppressClick.current)return;if(selected)open();else setActive(index);}}><ShowcaseImage project={item} name={itemName} t={t}/></button>;
+      })}
+    </div>
+    <div className="v5-showcase-details" key={project.id}>
+      <p className="v5-project-role">{localize(project.role,lang)} <span aria-hidden="true">/</span> {project.year}</p>
+      <h3>{name}<span className="project-dot">.</span></h3>
+      <p className="v5-project-summary">{localize(project.description,lang)}</p>
+      {project.stack.length>0&&<div className="v5-project-tech" aria-label={t.nav.stack}>{project.stack.map(item=><span className="v2-tech-chip" key={item}><TechnologyMark name={item}/>{item}</span>)}</div>}
+      <div className="v5-project-actions"><button type="button" className="v5-view-project" onClick={open}>{t.enlarge}<Arrow size={22}/></button><External href={project.live}>{t.website}</External><External href={project.article}>{t.article}</External>{project.repositories?.map(repo=><External key={repo.url} href={repo.url}>{localize(repo.label,lang)}</External>)}</div>
+    </div>
+    <div className="v5-showcase-controls">
+      <button type="button" className="v5-showcase-arrow is-prev" onClick={()=>move(-1)} disabled={count<2} aria-label={lang==='id'?'Proyek sebelumnya':'Previous project'}><Arrow size={20}/></button>
+      <div className="v5-showcase-dots" role="group" aria-label={lang==='id'?'Pilih proyek':'Select project'}>{projects.map((item,index)=><button key={item.id} type="button" className="v5-showcase-dot" aria-pressed={index===active} aria-label={localize(item.name,lang)} onClick={()=>setActive(index)}><span/></button>)}</div>
+      <button type="button" className="v5-showcase-arrow" onClick={()=>move(1)} disabled={count<2} aria-label={lang==='id'?'Proyek berikutnya':'Next project'}><Arrow size={20}/></button>
+    </div>
+    <p className="v5-showcase-counter" aria-live="polite" aria-atomic="true"><span className="v3-sr-only">{name} — </span>{String(active+1).padStart(2,'0')} / {String(count).padStart(2,'0')}</p>
+  </div>;
 }
 function usePageProgress(){
   const [active,setActive]=useState('');
@@ -460,34 +468,39 @@ function usePageProgress(){
   },[]);
   return {active,progressRef};
 }
-function ContactForm({lang}){
+function ContactForm({lang,onSuccess}){
   const id=lang==='id';
   const [status,setStatus]=useState('idle');
-  const busy=useRef(false);
-  // Explicit opt-in: local development and unconfigured deployments never send.
-  const enabled=import.meta.env.PROD&&import.meta.env.VITE_CONTACT_FORM_ENABLED==='true'&&(window.location.hostname==='nadila-portfolio.netlify.app'||window.location.hostname.endsWith('--nadila-portfolio.netlify.app'));
+  const busy=useRef(false),controller=useRef(null),requestTimer=useRef(0);
+  useEffect(()=>()=>{controller.current?.abort();window.clearTimeout(requestTimer.current);},[]);
+  useEffect(()=>{if(status!=='success')return;const timer=window.setTimeout(onSuccess,2000);return ()=>window.clearTimeout(timer);},[status,onSuccess]);
   const submit=async event=>{
-    event.preventDefault();if(busy.current)return;
+    event.preventDefault();if(busy.current||status==='success')return;
     const form=event.currentTarget;
     if(!form.reportValidity())return;
-    if(!enabled){setStatus('demo');return;}
+    // Real submissions are restricted to the production Netlify site. Local Vite
+    // and GitHub Pages are static previews, not the Netlify Forms backend.
+    if(!import.meta.env.PROD||window.location.hostname!=='nadila-portfolio.netlify.app'){setStatus('unavailable');return;}
     busy.current=true;setStatus('sending');
+    const request=new AbortController();controller.current=request;
+    requestTimer.current=window.setTimeout(()=>request.abort(),20000);
     try{
       const body=new URLSearchParams(new FormData(form)).toString();
-      const response=await fetch(`${BASE}contact-form.html`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+      const response=await fetch(`${BASE}contact-form.html`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:request.signal});
       if(!response.ok)throw new Error('Submission failed');
-      form.reset();setStatus('success');
-    }catch{setStatus('error');}finally{busy.current=false;}
+      if(!request.signal.aborted){form.reset();setStatus('success');}
+    }catch{setStatus('error');}finally{window.clearTimeout(requestTimer.current);busy.current=false;}
   };
-  return <form className="v3-contact-form" name="portfolio-contact" method="POST" onSubmit={submit}>
+  return <form className="v3-contact-form" name="portfolio-contact" method="POST" aria-busy={status==='sending'} onSubmit={submit}>
     <input type="hidden" name="form-name" value="portfolio-contact"/><div hidden><label>Leave blank<input name="bot-field" tabIndex={-1} autoComplete="off"/></label></div>
     <div className="v3-form-heading"><h3>{id?'Kirim pesan.':'Send a message.'}</h3><p>{id?'Ceritakan kesempatan atau ide kolaborasi yang ingin dibahas.':'Tell me about an opportunity or an idea for collaboration.'}</p></div>
     <div className="v3-form-pair"><label>{id?'Nama':'Name'}<input name="name" autoComplete="name" required maxLength={100} placeholder={id?'Nama lengkap':'Your name'}/></label><label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"/></label></div>
     <label>{id?'Subjek':'Subject'}<select name="subject" required defaultValue=""><option value="" disabled>{id?'Pilih topik':'Choose a topic'}</option><option value="Career opportunity">{id?'Kesempatan karier':'Career opportunity'}</option><option value="Project collaboration">{id?'Kolaborasi proyek':'Project collaboration'}</option><option value="General inquiry">{id?'Pertanyaan umum':'General inquiry'}</option></select></label>
     <label>{id?'Pesan':'Message'}<textarea name="message" rows={5} required maxLength={3000} placeholder={id?'Tuliskan pesan di sini...':'Write your message here...'}/></label>
-    <p className="v3-form-note">{enabled?(id?'Data ini hanya digunakan untuk menanggapi pesan Anda.':'Your details are used to respond to your message.'):(id?'Mode pratinjau — belum mengirim email.':'Preview mode — email delivery is not enabled.')}</p>
-    <button className="primary-action v3-send" type="submit" disabled={status==='sending'}>{status==='sending'?(id?'Mengirim…':'Sending…'):(id?'Kirim pesan':'Send message')}<InterfaceIcon kind="send"/></button>
-    <div className="v3-form-status" role="status" aria-live="polite">{status==='demo'?(id?'Pratinjau berhasil. Tidak ada pesan yang dikirim.':'Preview successful. No message was sent.'):status==='success'?(id?'Pesan berhasil diterima. Terima kasih!':'Your message was received. Thank you!'):status==='error'?(id?'Pengiriman gagal. Coba lagi atau hubungi lewat email.':'Could not send. Please try again or contact me by email.'):''}</div>
+    <button className={`primary-action v3-send${status==='success'?' is-success':''}`} type="submit" disabled={status==='sending'||status==='success'}>{status==='sending'?(id?'Mengirim…':'Sending…'):status==='success'?(id?'Pesan terkirim':'Message sent'):(id?'Kirim pesan':'Send message')}{status==='sending'?<span className="v5-send-spinner" aria-hidden="true"/>:status==='success'?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>:<InterfaceIcon kind="send"/>}</button>
+    <span className="v3-sr-only" role="status">{status==='success'?(id?'Pesan diterima. Form akan ditutup.':'Message accepted. The form will close.'):status==='sending'?(id?'Sedang mengirim':'Sending message'):''}</span>
+    {(status==='error'||status==='unavailable')&&<div className="v3-form-status v5-form-error" role="alert">{status==='unavailable'?(id?'Silakan kirim pesan melalui website Netlify yang sudah dipublikasikan.':'Please send your message from the published Netlify website.'):(id?'Pengiriman gagal. Coba lagi atau hubungi lewat email.':'Could not send. Please try again or contact me by email.')}</div>}
+
   </form>;
 }
 function ContactSheet({lang,onClose}){
@@ -495,11 +508,11 @@ function ContactSheet({lang,onClose}){
   const [closing,setClosing]=useState(false);
   const closeTimer=useRef(0);
   const id=lang==='id';
-  const requestClose=()=>{
+  const requestClose=useCallback(()=>{
     if(closing)return;
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){onClose();return;}
     setClosing(true);closeTimer.current=window.setTimeout(onClose,400);
-  };
+  },[closing,onClose]);
   useLayoutEffect(()=>{
     const dialog=dialogRef.current;
     const previous=document.activeElement;
@@ -508,7 +521,7 @@ function ContactSheet({lang,onClose}){
     return ()=>{window.clearTimeout(closeTimer.current);if(dialog.open)dialog.close();document.body.style.overflow=overflow;previous?.focus({preventScroll:true});};
   },[]);
   return <dialog ref={dialogRef} className={`v4-contact-sheet${closing?' is-closing':''}`} aria-labelledby="contact-sheet-title" onCancel={e=>{e.preventDefault();requestClose();}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)requestClose();}}}>
-    <div className="v4-sheet-bar"><span className="v4-sheet-handle" aria-hidden="true"/><button type="button" autoFocus className="close-btn" aria-label={id?'Tutup form kontak':'Close contact form'} onClick={requestClose}>×</button></div><h2 id="contact-sheet-title" className="v3-sr-only">{id?'Form kontak':'Contact form'}</h2><ContactForm lang={lang}/>
+    <div className="v4-sheet-bar"><span className="v4-sheet-handle" aria-hidden="true"/><button type="button" autoFocus className="close-btn" aria-label={id?'Tutup form kontak':'Close contact form'} onClick={requestClose}>×</button></div><h2 id="contact-sheet-title" className="v3-sr-only">{id?'Form kontak':'Contact form'}</h2><ContactForm lang={lang} onSuccess={requestClose}/>
   </dialog>;
 }
 export default function App(){
@@ -520,8 +533,7 @@ export default function App(){
   const [filter,setFilter]=useState('all');
   const [stackFilter,setStackFilter]=useState(-1);
   const {active,progressRef}=usePageProgress();
-  const featured=FEATURED_PROJECTS.filter(p=>matchesWork(p,filter));
-  const academic=ACADEMIC_PROJECTS.filter(p=>matchesWork(p,filter));
+  const visibleProjects=PROJECTS.filter(p=>matchesWork(p,filter));
   usePortfolioScrollEffects(lang,filter,stackFilter);
   const [menuOpen,setMenuOpen]=useState(false);
   const navRef=useRef(null);
@@ -561,8 +573,7 @@ export default function App(){
     <header className="site-header" id="top"><div className="shell header-row"><a href="#top" className="brand" onClick={()=>setMenuOpen(false)} aria-label={t.homeLabel}>nadila<span>.</span></a><nav id="main-navigation" ref={navRef} className={`main-nav${menuOpen?' main-nav--open':''}`} aria-label={t.navigationLabel}>{navLinks.map(([href,label])=><a href={href} key={href} aria-current={active===href.slice(1)?'location':undefined} onClick={()=>setMenuOpen(false)}>{label}</a>)}<a className="mobile-contact" href="#contact" onClick={()=>setMenuOpen(false)}>{t.nav.contact}</a></nav><div className="header-controls"><div className="language-control" role="group" aria-label={t.languageLabel}><button type="button" className={lang==='en'?'current':''} onClick={()=>setLang('en')} aria-pressed={lang==='en'}>EN</button><span aria-hidden="true">/</span><button type="button" className={lang==='id'?'current':''} onClick={()=>setLang('id')} aria-pressed={lang==='id'}>ID</button></div><button className="v4-theme-toggle" type="button" onClick={()=>setTheme(v=>v==='dark'?'light':'dark')} aria-pressed={theme==='dark'} aria-label={lang==='id'?'Mode gelap':'Dark mode'} title={lang==='id'?(theme==='dark'?'Tema terang':'Tema gelap'):(theme==='dark'?'Light mode':'Dark mode')}><InterfaceIcon kind={theme==='dark'?'sun':'moon'}/></button><a className="header-contact" href="#contact">{t.contactButton}<Arrow diagonal size={14}/></a><button ref={menuToggleRef} className="mobile-menu-toggle" type="button" aria-controls="main-navigation" aria-expanded={menuOpen} aria-label={menuOpen?t.menuClose:t.menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?'×':<><span/><span/></>}</button></div></div></header>
     <main id="content">
       <Hero t={t} lang={lang}/>
-      <MovingTypography lang={lang}/>
-      <section className="work-section" id="work" aria-labelledby="work-title"><div className="shell"><div className="section-heading work-heading"><div><SectionMark>{t.workEyebrow}</SectionMark><h2 id="work-title">{t.workTitleA}<br/><em>{t.workTitleB}</em></h2></div><p>{t.workIntro}</p></div><WorkFilters filter={filter} setFilter={setFilter} lang={lang} count={featured.length+academic.length}/>{featured.length>0&&<ProjectGroup key={`featured-${filter}`} id="featured" title={t.featuredTitle} intro={t.featuredIntro} projects={featured} t={t} lang={lang} onPreview={setPreview}/>} {academic.length>0&&<ProjectGroup key={`academic-${filter}`} id="academic" title={t.academicTitle} intro={t.academicIntro} projects={academic} t={t} lang={lang} onPreview={setPreview}/>}</div></section>
+      <section className="work-section v5-work" id="work" aria-labelledby="work-title"><div className="shell"><div className="section-heading work-heading"><div><SectionMark>{t.workEyebrow}</SectionMark><h2 id="work-title">{lang==='id'?'Jelajahi ':'Explore my '}<em>{lang==='id'?'karyaku.':'work.'}</em></h2></div><p>{t.workIntro}</p></div><WorkFilters filter={filter} setFilter={setFilter} lang={lang}/><ProjectShowcase key={filter} projects={visibleProjects} t={t} lang={lang} onPreview={setPreview}/></div></section>
       <section className="about-section shell section-padding" id="about" aria-labelledby="about-title"><div className="about-heading"><SectionMark>{t.aboutEyebrow}</SectionMark><h2 id="about-title">{t.aboutTitleA}<br/><em>{t.aboutTitleB}</em></h2></div><div className="about-text"><p className="about-lead">{t.aboutP1}</p><p>{t.aboutP2}</p><div className="about-principles"><span>{t.aboutSideTitle}</span>{t.aboutFocus.map((item,i)=><div key={i}><b>0{i+1}</b><span>{item}</span><Arrow diagonal size={14}/></div>)}</div></div></section>
       <section className="experience-section" id="experience" aria-labelledby="experience-title"><div className="shell experience-layout"><div><SectionMark>{t.experienceEyebrow}</SectionMark><h2 id="experience-title">{t.experienceTitle}</h2><p className="experience-intro">{t.experienceIntro}</p></div><div className="timeline"><article className="timeline-item"><div className="timeline-date">{t.internDate}</div><div className="timeline-content"><h3>{t.internTitle}</h3><p className="timeline-org">{t.internCompany}</p><p>{t.internDesc}</p></div></article></div></div></section>
       <Education t={t} lang={lang}/>
