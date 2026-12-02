@@ -502,20 +502,17 @@
 @media (max-height:460px) {
   .v2-document-dialog .image-dialog-image { min-height:110px; }
 }
-/* Three featured projects: equal-width cards on wide screens, original academic grid. */
-.project-card--pasihperda .project-bottom { justify-content:flex-end; }
-.project-card--pasihperda .project-image-stage { background:var(--soft); }
+/* Four featured projects: balanced two-column grid, original academic grid. */
+.project-card--pasihperda .project-bottom, .project-card--harmonitas .project-bottom { justify-content:flex-end; }
+.project-card--pasihperda .project-image-stage, .project-card--harmonitas .project-image-stage { background:var(--soft); }
 .project-card--pasihperda .browser-shell > img { object-fit:contain; aspect-ratio:16 / 9; }
 @media (min-width:1100px) {
-  .v2-project-group--featured .project-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .v2-project-group--featured .project-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .v2-project-group--featured .project-image-stage { height:250px; padding:24px 15px; }
   .v2-project-group--featured .project-body { padding:24px; }
   .v2-project-group--featured .v2-project-title { font-size:clamp(26px,2.4vw,32px); }
   .v2-project-group--featured .project-bottom { flex-direction:column; align-items:stretch; }
   .v2-project-group--featured .project-stack { max-width:100%; }
-}
-@media (min-width:721px) and (max-width:1099px) {
-  .v2-project-group--featured .project-card--pasihperda { grid-column:1 / -1; width:calc((100% - 26px) / 2); justify-self:center; }
 }
 @media (prefers-reduced-motion:reduce) {
   .v2-document-stage img,.v2-document-preview .preview-label { transition:none !important; transform:none !important; }
