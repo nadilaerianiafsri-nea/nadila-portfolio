@@ -473,7 +473,6 @@ function Workspace({lang}){return <section id="workspace" className="v6-workspac
 const JOURNEY = [
   ['2023','Education','Pendidikan','The beginning of my journey','Awal perjalanan','Started D4 Informatics Engineering at Politeknik Caltex Riau.','Memulai pendidikan D4 Teknik Informatika di Politeknik Caltex Riau.'],
   ['2024','Achievement','Pencapaian','GINECO Bronze Medal','Medali Perunggu GINECO','Earned a team bronze medal in the Innovation (University) category at GINECO 2024.','Meraih medali perunggu bersama tim pada kategori Innovation (University) di GINECO 2024.'],
-  ['2025','Software Development','Pengembangan Perangkat Lunak','Building real applications','Membangun aplikasi','Developed web and backend applications through Personal Book Manager and SIPMAS.','Mengembangkan aplikasi web dan backend melalui Personal Book Manager dan SIPMAS.'],
   ['2025','Community','Pengabdian','Sharing knowledge through technology','Berbagi pengetahuan melalui teknologi','Participated in a Scratch educational game workshop.','Berpartisipasi dalam pelatihan pembuatan game edukatif menggunakan Scratch.'],
   ['2026','Institutional Project','Proyek Instansi','Technology for public services','Teknologi untuk layanan publik','Contributed to the development and implementation of SI BAPAK.','Berkontribusi dalam pengembangan dan implementasi SI BAPAK.'],
   ['2026','Professional Experience','Pengalaman Profesional','Full-Stack Developer Internship','Kerja Praktik Full-Stack Developer','Contributed to e-perpuskum Riau and SI BAPAK at Kantor Wilayah Kementerian Hukum Riau.','Berkontribusi pada e-perpuskum Riau dan SI BAPAK di Kantor Wilayah Kementerian Hukum Riau.'],
@@ -516,7 +515,7 @@ function AnimatedGpa({lang}){
     if(reduced){setValue({whole:3,point:true,decimal:92});return;}
     const schedule=(fn,delay)=>{timer=window.setTimeout(()=>{if(!cancelled&&started)fn();},delay);};
     const decimals=n=>{setValue({whole:3,point:true,decimal:n});if(n<92)schedule(()=>decimals(n+1),55);};
-    const integer=n=>{setValue({whole:n,point:false,decimal:0});if(n<3)schedule(()=>integer(n+1),450);else schedule(()=>{setValue({whole:3,point:true,decimal:null});schedule(()=>decimals(0),400);},350);};
+    const integer=n=>{setValue({whole:n,point:false,decimal:0});if(n<3)schedule(()=>integer(n+1),450);else schedule(()=>{setValue({whole:3,point:true,decimal:null});schedule(()=>decimals(50),400);},350);};
     const start=()=>{if(started)return;started=true;integer(0);};
     if(typeof IntersectionObserver==='undefined')start();else{
       observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting){started=false;window.clearTimeout(timer);setValue({whole:0,point:false,decimal:0});}else if(entry.intersectionRatio>=.75)start();}},{threshold:[0,.75]});
@@ -661,11 +660,18 @@ function ContactForm({lang,onSuccess}){
     const request=new AbortController();controller.current=request;
     requestTimer.current=window.setTimeout(()=>request.abort(),20000);
     try{
-      // Formspree accepts browser submissions independently of the hosting provider.
+      // Formspree uses subject for the notification title and email for Reply-To.
+      const payload=new FormData(form);
+      const topics={'Career opportunity':'Career Opportunity','Project collaboration':'Project Collaboration','General inquiry':'General Inquiry'};
+      const topic=topics[String(payload.get('subject')||'')]||'General Inquiry';
+      const sender=String(payload.get('name')||'').replace(/[\u0000-\u001f\u007f{}]+/g,' ').replace(/\s+/g,' ').trim().slice(0,100)||'Portfolio Visitor';
+      payload.set('subject',`[PORTFOLIO] ${topic} — ${sender}`);
+      payload.set('topic',topic);
+      payload.set('source',window.location.origin);
       const response=await fetch(CONTACT_ENDPOINT,{
         method:'POST',
         headers:{Accept:'application/json'},
-        body:new FormData(form),
+        body:payload,
         signal:request.signal,
       });
       if(response.status===429){setStatus('rate-limit');return;}
