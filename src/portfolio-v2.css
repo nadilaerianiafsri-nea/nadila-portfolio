@@ -385,3 +385,46 @@
 @media (prefers-reduced-motion:reduce) {
   .v2-case-links .project-visit { transition:none !important; }
 }
+
+
+/* Revision 13: language controls, touch gallery and mobile navigation. */
+.v2-swipe-area { touch-action:pan-y pinch-zoom; }
+.v2-swipe-hint { display:none; margin:8px 0 0; color:var(--secondary); font-size:12px; line-height:1.5; text-align:center; }
+@media (any-pointer:coarse) {
+  .v2-swipe-hint { display:block; }
+}
+@media (max-width:900px) {
+  .header-row { min-width:0; gap:12px; }
+  .header-controls { min-width:0; flex-shrink:0; gap:12px; }
+  .language-control { gap:4px; }
+  .language-control button { min-width:38px; min-height:44px; }
+  .mobile-menu-toggle { min-width:44px; min-height:44px; flex-shrink:0; }
+  .main-nav {
+    /* The base menu is anchored to the header, not the narrower shell. */
+    max-height:calc(100vh - 72px);
+    max-height:calc(100dvh - 72px);
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .main-nav a { min-height:44px; overflow-wrap:anywhere; }
+}
+@media (max-width:720px) {
+  .project-card .project-bottom { flex-direction:column; align-items:stretch; gap:14px; }
+  .project-card .project-stack, .v2-links { min-width:0; max-width:100%; }
+  .project-stack > span { max-width:100%; overflow-wrap:anywhere; }
+  .project-card .preview-label { min-height:44px; max-width:calc(100% - 24px); }
+  .v2-gallery-controls { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+  .v2-gallery-controls button { min-width:0; white-space:normal; }
+  .v2-gallery-controls button > span { overflow-wrap:anywhere; }
+  .v2-gallery-controls button > span[aria-hidden] { flex-shrink:0; }
+  .v2-case-dialog .image-dialog-header { scroll-margin-top:0; }
+  .v2-case-dialog { scroll-padding-top:110px; }
+  .v2-case-dialog .image-dialog-header h2 { overflow-wrap:anywhere; }
+}
+@media (max-width:440px) {
+  .header-row { gap:8px; }
+  .header-controls { gap:8px; }
+  .language-control { gap:2px; }
+  .language-control button { padding:4px; }
+  .v2-gallery-controls button { padding-inline:5px; }
+}

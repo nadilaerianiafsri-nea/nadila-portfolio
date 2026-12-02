@@ -1,6 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const BASE = import.meta.env.BASE_URL;
+const LANGUAGE_KEY = 'nadila-portfolio-language';
+function readLanguage() {
+  try {
+    return window.localStorage.getItem(LANGUAGE_KEY)==='id'?'id':'en';
+  } catch {
+    return 'en';
+  }
+}
+function saveLanguage(lang) {
+  try { window.localStorage.setItem(LANGUAGE_KEY,lang); } catch { /* Storage may be disabled. */ }
+}
+function swipeDirection(start,end) {
+  if(!start||!end)return 0;
+  const dx=end.clientX-start.x;
+  const dy=end.clientY-start.y;
+  return Math.abs(dx)>=48 && Math.abs(dx)>Math.abs(dy)*1.5 ? (dx<0?1:-1) : 0;
+}
 const IMAGE_ROOT = `${BASE}images/`;
 const PROJECT_IMAGE_ROOT = `${IMAGE_ROOT}ProjectFoto/`;
 const LINKEDIN = 'https://www.linkedin.com/in/nadila-eriani-afsri-a661a6403/';
@@ -91,9 +108,11 @@ const STACK = [
 ];
 const CONTENT = {
   en: {
+    navigationLabel:'Main navigation', languageLabel:'Language', homeLabel:'Nadila — home', swipeHint:'Swipe left or right to browse images.',
     nav:{work:'Work',about:'About',experience:'Experience',stack:'Stack',achievements:'Achievements',community:'Community',contact:'Contact'}, contactButton:'Get in touch', heroIndex:'PERSONAL PORTFOLIO / 2026', greeting:"Hi, I'm Nadila.", heroAccent:'I build for the web.', heroText:'Full-Stack Developer and Informatics Engineering student at Politeknik Caltex Riau. I build useful web applications, from user interfaces and backend services to databases and deployment.', explore:'Explore selected work', linkedin:'LinkedIn profile', cv:'Download CV', location:'Based in Pekanbaru, Indonesia', portraitSub:'Full-Stack Developer · Student', workEyebrow:'01 / SELECTED WORK', workTitleA:'Work that', workTitleB:'speaks for itself.', workIntro:'Government information systems and academic projects spanning full-stack development, backend engineering, AI and data analytics.', featuredTitle:'Featured projects', featuredIntro:'Selected projects for public services, developed through internship and institutional collaboration.', academicTitle:'Academic projects', academicIntro:'Coursework spanning web development, backend engineering, AI and data analytics.', website:'Visit website', article:'Official publication', video:'Watch on Instagram', enlarge:'View Project', gallery:'View gallery', previousImage:'Previous image', nextImage:'Next image', imageCount:'Image', evidence:'View documentation', noImage:'Project overview', aboutEyebrow:'02 / ABOUT ME', aboutTitleA:'More than', aboutTitleB:'just the interface.', aboutP1:'I study Informatics Engineering at Politeknik Caltex Riau, with hands-on experience in software development at Kantor Wilayah Kementerian Hukum Riau.', aboutP2:'My work spans frontend, backend, REST APIs, databases and deployment. I am also listed as a co-creator of two registered software works and have participated in collaborative technology projects for public services.', aboutSideTitle:'What I focus on', aboutFocus:['Thoughtful user interfaces','Backend integration and data','Practical deployment'], experienceEyebrow:'03 / THE JOURNEY', experienceTitle:'Experience & education', experienceIntro:'Building a stronger foundation through real assignments and continuous learning.', internDate:'Aug 2026 — Present', internTitle:'Full-Stack Developer Intern', internCompany:'Kantor Wilayah Kementerian Hukum Riau', internDesc:'Developed frontend and backend for e-perpuskum Riau; contributed to SI BAPAK feature development, maintenance and data management; worked with Docker Compose, Linux VPS deployment and troubleshooting in collaboration with the team.', eduDate:'Aug 2023 — Present', eduTitle:'D4 – Informatics Engineering', eduCompany:'Politeknik Caltex Riau', eduDesc:'GPA: 3.92/4.00. Achieved a semester GPA of 4.00 for two consecutive semesters. Applied software development and testing skills through academic projects and teamwork.', stackEyebrow:'04 / TOOLS & TECHNOLOGIES', stackTitle:'The tools behind the work.', stackIntro:'Technologies used in projects and areas I continue to develop.', rightsEyebrow:'05 / INTELLECTUAL PROPERTY', rightsTitle:'Registered software works.', rightsIntro:'Listed as a co-creator of these computer programs. The copyright holder is Kantor Wilayah Kementerian Hukum Riau.', rightsProjects:'View related projects on LinkedIn', rightsNote:'Supporting documents are available upon request.', rightsRole:'Co-Creator · Registered software copyright', registration:'Registration No.', rightsAgency:'Directorate General of Intellectual Property (DJKI) · 2026', awardsEyebrow:'06 / HONORS & AWARDS', awardsTitle:'Recognition & achievements.', awardsIntro:'Recognition for contributions to software innovation and collaborative technology initiatives.', communityEyebrow:'07 / COMMUNITY ENGAGEMENT', communityTitle:'Technology for communities.', communityIntro:'Community service activities in collaboration with the campus and partner institutions.', communityRole:'Community Service Team Member', contactEyebrow:'08 / CONTACT', contactA:'Have something', contactB:'in mind?', contactText:'I welcome opportunities in software development, including junior roles and internships. Let’s connect.', contactLink:'Connect on LinkedIn', footerNote:'Designed and developed with care.', backTop:'Back to top', imageClose:'Close image preview', imageDescription:'Documentation from the project or activity.', menuOpen:'Open navigation', menuClose:'Close navigation', skip:'Skip to content', photoAlt:'Portrait of Nadila Eriani Afsri', previewTitle:'DOCUMENTATION', imageUnavailable:'Image unavailable.'
   },
   id: {
+    navigationLabel:'Navigasi utama', languageLabel:'Bahasa', homeLabel:'Nadila — beranda', swipeHint:'Geser ke kiri atau kanan untuk melihat gambar.',
     nav:{work:'Proyek',about:'Tentang',experience:'Pengalaman',stack:'Teknologi',achievements:'Pencapaian',community:'Pengabdian',contact:'Kontak'}, contactButton:'Hubungi saya', heroIndex:'PORTOFOLIO PRIBADI / 2026', greeting:'Halo, aku Nadila.', heroAccent:'Membangun untuk web.', heroText:'Full-Stack Developer dan mahasiswa Teknik Informatika Politeknik Caltex Riau. Aku mengembangkan aplikasi web yang bermanfaat, mulai dari antarmuka dan layanan backend hingga basis data serta deployment.', explore:'Lihat proyek pilihan', linkedin:'Profil LinkedIn', cv:'Unduh CV', location:'Berdomisili di Pekanbaru, Indonesia', portraitSub:'Full-Stack Developer · Mahasiswa', workEyebrow:'01 / PROYEK PILIHAN', workTitleA:'Hasil kerja', workTitleB:'yang nyata.', workIntro:'Sistem informasi untuk instansi pemerintahan dan proyek akademik di bidang full-stack, backend, kecerdasan buatan, serta analisis data.', featuredTitle:'Proyek unggulan', featuredIntro:'Proyek pilihan untuk layanan masyarakat, dikembangkan melalui kerja praktik dan kolaborasi instansi.', academicTitle:'Proyek akademik', academicIntro:'Proyek perkuliahan di bidang pengembangan web, backend, kecerdasan buatan, dan analisis data.', website:'Kunjungi website', article:'Publikasi resmi', video:'Tonton di Instagram', enlarge:'Lihat Proyek', gallery:'Lihat galeri', previousImage:'Gambar sebelumnya', nextImage:'Gambar berikutnya', imageCount:'Gambar', evidence:'Lihat dokumentasi', noImage:'Ringkasan proyek', aboutEyebrow:'02 / TENTANG SAYA', aboutTitleA:'Bukan hanya', aboutTitleB:'tampilan.', aboutP1:'Aku menempuh pendidikan Teknik Informatika di Politeknik Caltex Riau dan memperoleh pengalaman langsung dalam pengembangan perangkat lunak di Kantor Wilayah Kementerian Hukum Riau.', aboutP2:'Pengalamanku meliputi frontend, backend, REST API, basis data dan deployment. Aku juga tercatat sebagai salah satu pencipta dua program komputer serta berpartisipasi dalam proyek teknologi kolaboratif untuk layanan masyarakat.', aboutSideTitle:'Fokus yang terus dikembangkan', aboutFocus:['Antarmuka yang mudah digunakan','Integrasi backend dan data','Deployment yang praktis'], experienceEyebrow:'03 / PERJALANAN', experienceTitle:'Pengalaman & pendidikan', experienceIntro:'Mengembangkan kemampuan melalui tugas nyata dan proses belajar berkelanjutan.', internDate:'Ags 2026 — Sekarang', internTitle:'Full-Stack Developer Intern', internCompany:'Kantor Wilayah Kementerian Hukum Riau', internDesc:'Mengembangkan frontend dan backend e-perpuskum Riau; berkontribusi pada pengembangan fitur, pemeliharaan, serta pengelolaan data SI BAPAK; melakukan konfigurasi Docker Compose, deployment ke VPS Linux dan troubleshooting bersama tim.', eduDate:'Ags 2023 — Sekarang', eduTitle:'D4 – Teknik Informatika', eduCompany:'Politeknik Caltex Riau', eduDesc:'IPK: 3,92/4,00. Meraih IPS 4,00 selama dua semester berturut-turut. Menerapkan kemampuan pengembangan dan pengujian perangkat lunak melalui proyek kuliah dan kerja sama tim.', stackEyebrow:'04 / TOOLS & TEKNOLOGI', stackTitle:'Teknologi di balik proyek.', stackIntro:'Teknologi yang digunakan dalam proyek dan bidang yang terus aku pelajari.', rightsEyebrow:'05 / KEKAYAAN INTELEKTUAL', rightsTitle:'Pencatatan hak cipta program komputer.', rightsIntro:'Tercatat sebagai salah satu pencipta program komputer berikut. Pemegang hak cipta adalah Kantor Wilayah Kementerian Hukum Riau.', rightsProjects:'Lihat proyek terkait di LinkedIn', rightsNote:'Dokumen pendukung tersedia apabila diperlukan.', rightsRole:'Co-Creator · Pencatatan hak cipta', registration:'Nomor pencatatan', rightsAgency:'Direktorat Jenderal Kekayaan Intelektual (DJKI) · 2026', awardsEyebrow:'06 / PENGHARGAAN', awardsTitle:'Penghargaan dan pencapaian.', awardsIntro:'Apresiasi atas kontribusi dalam inovasi perangkat lunak dan kegiatan teknologi kolaboratif.', communityEyebrow:'07 / PENGABDIAN MASYARAKAT', communityTitle:'Teknologi untuk masyarakat.', communityIntro:'Kegiatan pengabdian masyarakat melalui kolaborasi kampus dan instansi mitra.', communityRole:'Anggota Tim Pengabdian kepada Masyarakat', contactEyebrow:'08 / KONTAK', contactA:'Ada ide yang', contactB:'ingin dibahas?', contactText:'Aku terbuka untuk peluang pengembangan perangkat lunak, termasuk posisi junior dan magang. Mari terhubung.', contactLink:'Terhubung di LinkedIn', footerNote:'Dirancang dan dikembangkan dengan sepenuh hati.', backTop:'Kembali ke atas', imageClose:'Tutup pratinjau gambar', imageDescription:'Dokumentasi proyek atau kegiatan.', menuOpen:'Buka navigasi', menuClose:'Tutup navigasi', skip:'Langsung ke konten', photoAlt:'Foto Nadila Eriani Afsri', previewTitle:'DOKUMENTASI', imageUnavailable:'Gambar tidak tersedia.'
   }
 };
@@ -201,12 +220,31 @@ function ImagePreview({preview,t,lang,onClose}) {
   const isProject=Boolean(preview.project);
   const closeRef=useRef(null);
   const dialogRef=useRef(null);
+  const touchStartRef=useRef(null);
   const images=preview.images?.length ? preview.images : [preview.image];
   const count=images.length;
   const [index,setIndex]=useState(0);
   const [failedImage,setFailedImage]=useState(null);
   const image=images[index];
   const move=useCallback(delta=>setIndex(current=>(current+delta+count)%count),[count]);
+  const startSwipe=event=>{
+    const touch=event.touches[0];
+    touchStartRef.current=count>1 && event.touches.length===1 ? {id:touch.identifier,x:touch.clientX,y:touch.clientY} : null;
+  };
+  const trackSwipe=event=>{
+    const start=touchStartRef.current;
+    if(!start)return;
+    const touch=event.touches[0];
+    if(event.touches.length!==1 || touch.identifier!==start.id || (Math.abs(touch.clientY-start.y)>12 && Math.abs(touch.clientY-start.y)>Math.abs(touch.clientX-start.x)))touchStartRef.current=null;
+  };
+  const endSwipe=event=>{
+    const start=touchStartRef.current;
+    touchStartRef.current=null;
+    if(!start || count<2 || event.touches.length!==0)return;
+    const end=Array.from(event.changedTouches).find(touch=>touch.identifier===start.id);
+    const direction=swipeDirection(start,end);
+    if(direction)move(direction);
+  };
   useEffect(()=>{
     const previousFocus=document.activeElement;
     const oldOverflow=document.body.style.overflow;
@@ -229,30 +267,56 @@ function ImagePreview({preview,t,lang,onClose}) {
   return <div className="image-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
     <div ref={dialogRef} className={`image-dialog${isProject ? " v2-case-dialog" : ""}`} role="dialog" aria-modal="true" aria-labelledby="preview-title" aria-describedby="preview-desc">
       <div className="image-dialog-header"><div><span className="tiny-label">{isProject?CASE_LABELS[lang].title:t.previewTitle}</span><h2 id="preview-title">{preview.name}</h2>{isProject && <p className="v2-case-meta">{localize(preview.project.role,lang)} · {preview.project.year}</p>}</div><button ref={closeRef} type="button" className="close-btn" onClick={onClose} aria-label={t.imageClose}>×</button></div>
-      <div className="image-dialog-image">{failedImage===image?<p>{t.imageUnavailable}</p>:<img key={image} src={image} alt={`${preview.name} — ${t.imageCount} ${index+1}`} onError={()=>setFailedImage(image)}/>}</div>
+      <div className={`image-dialog-image${count>1?" v2-swipe-area":""}`} onTouchStart={startSwipe} onTouchMove={trackSwipe} onTouchEnd={endSwipe} onTouchCancel={()=>{touchStartRef.current=null;}}>{failedImage===image?<p>{t.imageUnavailable}</p>:<img key={image} src={image} alt={`${preview.name} — ${t.imageCount} ${index+1}`} onError={()=>setFailedImage(image)}/>}</div>
       {count>1 && <div className="v2-gallery-controls">
         <button type="button" onClick={()=>move(-1)} aria-label={t.previousImage}><span aria-hidden="true">←</span> <span>{t.previousImage}</span></button>
         <span className="v2-gallery-count" aria-live="polite">{index+1} / {count}</span>
         <button type="button" onClick={()=>move(1)} aria-label={t.nextImage}><span>{t.nextImage}</span> <span aria-hidden="true">→</span></button>
       </div>}
+      {count>1 && <p className="v2-swipe-hint">{t.swipeHint}</p>}
       <div className="image-dialog-bottom"><p id="preview-desc">{t.imageDescription}</p>{!isProject && preview.href && <a href={preview.href} target="_blank" rel="noopener noreferrer">{t.website}<Arrow diagonal size={15}/></a>}</div>
       {isProject && <ProjectCaseStudy project={preview.project} t={t} lang={lang}/>}
     </div>
   </div>;
 }
 export default function App(){
-  const [lang,setLang]=useState('en');
+  const [lang,setLang]=useState(readLanguage);
   const [menuOpen,setMenuOpen]=useState(false);
+  const navRef=useRef(null);
+  const menuToggleRef=useRef(null);
   const [preview,setPreview]=useState(null);
   const t=CONTENT[lang];
   const closePreview=useCallback(()=>setPreview(null),[]);
-  useEffect(()=>{document.documentElement.lang=lang;},[lang]);
+  useEffect(()=>{document.documentElement.lang=lang;saveLanguage(lang);},[lang]);
   useEffect(()=>{document.body.classList.toggle('menu-open',menuOpen);return ()=>document.body.classList.remove('menu-open');},[menuOpen]);
-  useEffect(()=>{if(!menuOpen)return;const key=e=>{if(e.key==='Escape')setMenuOpen(false);};const resize=()=>{if(window.innerWidth>900)setMenuOpen(false);};window.addEventListener('keydown',key);window.addEventListener('resize',resize);return()=>{window.removeEventListener('keydown',key);window.removeEventListener('resize',resize);};},[menuOpen]);
+  useEffect(()=>{
+    if(!menuOpen)return;
+    const media=window.matchMedia('(max-width:900px)');
+    const key=event=>{
+      if(event.key==='Escape'){
+        event.preventDefault();
+        setMenuOpen(false);
+        menuToggleRef.current?.focus();
+      }
+    };
+    const outside=event=>{
+      if(!navRef.current?.contains(event.target) && !menuToggleRef.current?.contains(event.target))setMenuOpen(false);
+    };
+    const resize=()=>{if(!media.matches)setMenuOpen(false);};
+    window.addEventListener('keydown',key);
+    window.addEventListener('resize',resize);
+    document.addEventListener('pointerdown',outside);
+    navRef.current?.querySelector('a[href]')?.focus();
+    return()=>{
+      window.removeEventListener('keydown',key);
+      window.removeEventListener('resize',resize);
+      document.removeEventListener('pointerdown',outside);
+    };
+  },[menuOpen]);
   const navLinks=[['#work',t.nav.work],['#about',t.nav.about],['#experience',t.nav.experience],['#stack',t.nav.stack],['#achievements',t.nav.achievements],['#community',t.nav.community]];
   return <>
     <a className="skip-link" href="#content">{t.skip}</a>
-    <header className="site-header" id="top"><div className="shell header-row"><a href="#top" className="brand" onClick={()=>setMenuOpen(false)} aria-label="Nadila — home">nadila<span>.</span></a><nav className={`main-nav${menuOpen?' main-nav--open':''}`} aria-label={t.menuOpen}>{navLinks.map(([href,label])=><a href={href} key={href} onClick={()=>setMenuOpen(false)}>{label}</a>)}<a className="mobile-contact" href="#contact" onClick={()=>setMenuOpen(false)}>{t.nav.contact}</a></nav><div className="header-controls"><div className="language-control" aria-label="Language"><button type="button" className={lang==='en'?'current':''} onClick={()=>setLang('en')} aria-pressed={lang==='en'}>EN</button><span aria-hidden="true">/</span><button type="button" className={lang==='id'?'current':''} onClick={()=>setLang('id')} aria-pressed={lang==='id'}>ID</button></div><a className="header-contact" href="#contact">{t.contactButton}<Arrow diagonal size={14}/></a><button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen?t.menuClose:t.menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?'×':<><span/><span/></>}</button></div></div></header>
+    <header className="site-header" id="top"><div className="shell header-row"><a href="#top" className="brand" onClick={()=>setMenuOpen(false)} aria-label={t.homeLabel}>nadila<span>.</span></a><nav id="main-navigation" ref={navRef} className={`main-nav${menuOpen?' main-nav--open':''}`} aria-label={t.navigationLabel}>{navLinks.map(([href,label])=><a href={href} key={href} onClick={()=>setMenuOpen(false)}>{label}</a>)}<a className="mobile-contact" href="#contact" onClick={()=>setMenuOpen(false)}>{t.nav.contact}</a></nav><div className="header-controls"><div className="language-control" role="group" aria-label={t.languageLabel}><button type="button" className={lang==='en'?'current':''} onClick={()=>setLang('en')} aria-pressed={lang==='en'}>EN</button><span aria-hidden="true">/</span><button type="button" className={lang==='id'?'current':''} onClick={()=>setLang('id')} aria-pressed={lang==='id'}>ID</button></div><a className="header-contact" href="#contact">{t.contactButton}<Arrow diagonal size={14}/></a><button ref={menuToggleRef} className="mobile-menu-toggle" type="button" aria-controls="main-navigation" aria-expanded={menuOpen} aria-label={menuOpen?t.menuClose:t.menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?'×':<><span/><span/></>}</button></div></div></header>
     <main id="content">
       <section className="hero shell" aria-labelledby="hero-heading"><div className="hero-copy"><div className="hero-kicker"><span className="kicker-square"/>{t.heroIndex}</div><h1 id="hero-heading"><span>{t.greeting}</span><em>{t.heroAccent}</em></h1><p className="hero-description">{t.heroText}</p><div className="hero-actions"><a className="primary-action" href="#work">{t.explore}<Arrow/></a><External href={LINKEDIN} className="text-action">{t.linkedin}</External>{CV_URL && <a className="text-action" href={CV_URL} download>{t.cv}<Arrow diagonal/></a>}</div><p className="hero-location"><span className="small-location-dot"/>{t.location}</p></div><div className="hero-photo-column"><div className="hero-photo-back" aria-hidden="true"/><div className="hero-photo-frame"><img src={`${IMAGE_ROOT}profile.png`} alt={t.photoAlt} fetchPriority="high"/></div><div className="hero-photo-credit"><strong>Nadila Eriani Afsri</strong><span>{t.portraitSub}</span></div></div></section>
       <section className="work-section" id="work" aria-labelledby="work-title"><div className="shell"><div className="section-heading work-heading"><div><SectionMark>{t.workEyebrow}</SectionMark><h2 id="work-title">{t.workTitleA}<br/><em>{t.workTitleB}</em></h2></div><p>{t.workIntro}</p></div><ProjectGroup id="featured" title={t.featuredTitle} intro={t.featuredIntro} projects={FEATURED_PROJECTS} t={t} lang={lang} onPreview={setPreview}/><ProjectGroup id="academic" title={t.academicTitle} intro={t.academicIntro} projects={ACADEMIC_PROJECTS} t={t} lang={lang} onPreview={setPreview}/></div></section>
