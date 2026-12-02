@@ -4,8 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f5f0" />
+    <style>html{background:#f7f5f0}html[data-theme="dark"]{background:#242721;color-scheme:dark}body{margin:0}</style>
+    <script>
+      (function(){var theme;try{theme=localStorage.getItem('nadila-portfolio-theme')}catch(e){}if(theme!=='dark'&&theme!=='light')theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#242721':'#f7f5f0';})();
+    </script>
     <title>Nadila Eriani Afsri | Full-Stack Developer Portfolio</title>
-    <meta name="description" content="Full-Stack Developer and Informatics Engineering student. Explore web development, AI and data analytics projects, internship experience, and achievements." />
+    <meta name="description" content="Full-Stack Developer portfolio showcasing web development, AI and data analytics projects, professional experience, and achievements." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://nadila-portfolio.netlify.app/" />
 
@@ -13,7 +17,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nadila Eriani Afsri — Portfolio" />
     <meta property="og:title" content="Nadila Eriani Afsri | Full-Stack Developer Portfolio" />
-    <meta property="og:description" content="Full-Stack Developer and Informatics Engineering student. Explore web development, AI and data analytics projects, internship experience, and achievements." />
+    <meta property="og:description" content="Full-Stack Developer portfolio showcasing web development, AI and data analytics projects, professional experience, and achievements." />
     <meta property="og:url" content="https://nadila-portfolio.netlify.app/" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://nadila-portfolio.netlify.app/images/social-preview.png" />
@@ -25,7 +29,7 @@
     <!-- X / Twitter large-image card. -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Nadila Eriani Afsri | Full-Stack Developer Portfolio" />
-    <meta name="twitter:description" content="Full-Stack Developer and Informatics Engineering student. Explore web development, AI and data analytics projects, internship experience, and achievements." />
+    <meta name="twitter:description" content="Full-Stack Developer portfolio showcasing web development, AI and data analytics projects, professional experience, and achievements." />
     <meta name="twitter:image" content="https://nadila-portfolio.netlify.app/images/social-preview.png" />
     <meta name="twitter:image:alt" content="Nadila Eriani Afsri — Full-Stack Developer. Selected projects, experience and achievements." />
 
