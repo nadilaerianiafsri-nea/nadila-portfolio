@@ -402,7 +402,7 @@ function useHeroEntrance(t,lang){
   useEffect(()=>{
     if(finished.current||reduced||lang!==initialLang.current){finish();return;}
     const values=[t.location,t.greeting,t.heroAccent,t.heroText,'Nadila Eriani Afsri',t.portraitSub];
-    const speeds=[21,48,82,43,22,22];
+    const speeds=[21,48,82,36,22,22];
     let timer=0,cancelled=false;
     const schedule=(fn,ms)=>{timer=window.setTimeout(()=>{if(!cancelled&&!finished.current)fn();},ms);};
     const type=(field,n)=>{
@@ -442,7 +442,7 @@ function observeSectionTitle(node,total,writeCount){
     const type=()=>{
       if(disposed||phase!=='typing')return;
       n=Math.min(n+1,total);writeCount(n);
-      if(n<total)timer=window.setTimeout(type,90);
+      if(n<total)timer=window.setTimeout(type,60);
       else{timer=0;phase='finished';}
     };
     timer=window.setTimeout(type,240);
