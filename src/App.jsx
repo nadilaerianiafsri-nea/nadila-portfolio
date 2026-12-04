@@ -842,33 +842,80 @@ function ContactSheet({lang,onClose}){
     {mobile&&!expanded&&<button type="button" className="v31-peek-expand" aria-label={id?'Buka form kontak':'Expand contact form'} onClick={()=>snap(true)}/>}
   </dialog>;
 }
+// Desktop origami pointer: the tip always follows the real hit position.
+function bindOrigamiPointer(host,marker){
+  const media=window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let target=null,frame=0,settle=0,active=false,pressed=false,dragging=false,canDrag=false;
+  let x=0,y=0,previousX=0,previousY=0,startX=0,startY=0,tilt=0;
+  const actionSelector='a[href],button:not(:disabled),[role="button"]:not([aria-disabled="true"]),summary,label[for]';
+  const nativeSelector='input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog[open],.image-overlay:not(.v34-project-overlay),[role="dialog"]:not(.v34-project-dialog),button:disabled,[aria-disabled="true"],iframe';
+  const resetTarget=()=>{target?.classList.remove('v36-origami-target');target=null;};
+  const setState=()=>{
+    host.classList.toggle('is-hover',!!target?.closest(actionSelector));
+    host.classList.toggle('is-pressed',pressed);
+    host.classList.toggle('is-dragging',dragging);
+  };
+  const hide=()=>{
+    active=false;pressed=false;dragging=false;canDrag=false;tilt=0;
+    cancelAnimationFrame(frame);frame=0;window.clearTimeout(settle);
+    resetTarget();host.classList.remove('is-visible','is-hover','is-pressed','is-dragging');
+    marker.style.removeProperty('--v36-tilt');
+  };
+  const draw=()=>{
+    frame=0;if(!active)return;
+    marker.style.transform=`translate3d(${x}px,${y}px,0)`;
+    marker.style.setProperty('--v36-tilt',`${pressed?0:tilt}deg`);
+  };
+  const queue=()=>{if(!frame)frame=requestAnimationFrame(draw);};
+  const update=e=>{
+    if(!media.matches||e.pointerType!=='mouse'||document.hidden||document.querySelector('dialog[open]')){hide();return;}
+    const hit=document.elementFromPoint(e.clientX,e.clientY);
+    if(!(hit instanceof Element)||hit.closest(nativeSelector)){hide();return;}
+    // Keep native text/resize/wait cursors and native selection feedback.
+    const cursor=hit===target?'none':getComputedStyle(hit).cursor;
+    if(/text|resize|wait|progress|not-allowed|no-drop|crosshair|zoom/.test(cursor)||window.getSelection()?.type==='Range'){hide();return;}
+    if(hit!==target){resetTarget();target=hit;target.classList.add('v36-origami-target');}
+    x=e.clientX;y=e.clientY;
+    if(!active){active=true;previousX=x;previousY=y;tilt=0;draw();host.classList.add('is-visible');}
+    else {tilt=Math.max(-13,Math.min(13,(x-previousX)*.7+(y-previousY)*.2));previousX=x;previousY=y;}
+    if(pressed&&canDrag&&Math.hypot(x-startX,y-startY)>7)dragging=true;
+    setState();queue();window.clearTimeout(settle);
+    settle=window.setTimeout(()=>{tilt=0;queue();},75);
+  };
+  const down=e=>{
+    if(e.button!==0||e.pointerType!=='mouse')return;
+    update(e);if(!active)return;
+    pressed=true;dragging=false;startX=x;startY=y;
+    canDrag=!!target?.closest('.v5-coverflow-stage,.v2-swipe-area');
+    setState();queue();
+  };
+  const up=e=>{
+    if(e.pointerType!=='mouse'||e.button!==0)return;
+    pressed=false;dragging=false;canDrag=false;update(e);
+  };
+  const leave=e=>{if(!e.relatedTarget)hide();};
+  const selection=()=>{if(window.getSelection()?.type==='Range')hide();};
+  const blur=e=>{if(e.target===window)hide();};
+  const change=()=>{hide();};
+  const listeners=[
+    [window,'pointermove',update],[window,'pointerover',update],
+    [window,'pointerdown',down],[window,'pointerup',up],
+    [window,'pointercancel',hide],[window,'blur',blur],
+    [window,'scroll',hide],[window,'resize',hide],
+    [document,'pointerout',leave],[document,'visibilitychange',hide],
+    [document,'selectionchange',selection]
+  ];
+  listeners.forEach(([node,name,fn])=>node.addEventListener(name,fn,{passive:true,capture:true}));
+  media.addEventListener('change',change);
+  return ()=>{hide();listeners.forEach(([node,name,fn])=>node.removeEventListener(name,fn,true));media.removeEventListener('change',change);};
+}
 function CursorEffect(){
-  const layer=useRef(null),ring=useRef(null);
+  const layer=useRef(null),pointer=useRef(null);
   useEffect(()=>{
-    const media=window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    const host=layer.current,marker=ring.current;
-    let frame=0,x=0,y=0,tx=0,ty=0,active=false;
-    const draw=()=>{
-      frame=0;if(!active)return;
-      x+=(tx-x)*.28;y+=(ty-y)*.28;
-      marker.style.transform=`translate3d(${x}px,${y}px,0)`;
-      if(Math.abs(tx-x)+Math.abs(ty-y)>.35)frame=requestAnimationFrame(draw);
-    };
-    const hide=()=>{active=false;host.classList.remove('is-visible');cancelAnimationFrame(frame);frame=0;};
-    const move=e=>{
-      if(!media.matches||e.pointerType!=='mouse'||e.target.closest?.('dialog[open],.image-overlay,[role="dialog"],input,select,textarea')){hide();return;}
-      const action=e.target.closest?.('a[href],button:not(:disabled),[role="button"]');
-      if(!action){hide();return;}
-      tx=e.clientX;ty=e.clientY;
-      if(!active){active=true;x=tx;y=ty;marker.style.transform=`translate3d(${x}px,${y}px,0)`;host.classList.add('is-visible');}
-      if(!frame)frame=requestAnimationFrame(draw);
-    };
-    const leave=e=>{if(!e.relatedTarget)hide();};
-    const change=()=>{if(!media.matches)hide();};
-    window.addEventListener('pointermove',move,{passive:true});window.addEventListener('scroll',hide,{passive:true});window.addEventListener('pointerdown',hide,{passive:true});document.addEventListener('pointerout',leave);window.addEventListener('blur',hide);media.addEventListener('change',change);
-    return ()=>{hide();window.removeEventListener('pointermove',move);window.removeEventListener('scroll',hide);window.removeEventListener('pointerdown',hide);document.removeEventListener('pointerout',leave);window.removeEventListener('blur',hide);media.removeEventListener('change',change);};
+    if(!layer.current||!pointer.current)return;
+    return bindOrigamiPointer(layer.current,pointer.current);
   },[]);
-  return <div ref={layer} className="v31-cursor-layer v34-cursor" aria-hidden="true"><span ref={ring} className="v31-cursor-position"><span className="v31-cursor-ring"/></span></div>;
+  return <div ref={layer} className="v36-origami-layer" aria-hidden="true"><span ref={pointer} className="v36-origami-position"><svg className="v36-origami-shape" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><g className="v36-origami-fold"><path className="v36-origami-outline" d="M2 2 27 13 15 17 10 28Z"/><path className="v36-origami-wing" d="M2 2 27 13 15 17Z"/><path className="v36-origami-base" d="M2 2 15 17 10 28Z"/><path className="v36-origami-crease" d="M2 2 15 17"/></g></svg></span></div>;
 }
 
 export default function App(){
