@@ -842,24 +842,49 @@ function ContactSheet({lang,onClose}){
     {mobile&&!expanded&&<button type="button" className="v31-peek-expand" aria-label={id?'Buka form kontak':'Expand contact form'} onClick={()=>snap(true)}/>}
   </dialog>;
 }
-// Desktop origami pointer: the tip always follows the real hit position.
+// Keep the origami cursor through text selection, dragging and in-page overlays.
 function bindOrigamiPointer(host,marker){
   const media=window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const root=document.documentElement;
   let target=null,frame=0,settle=0,active=false,pressed=false,dragging=false,canDrag=false;
-  let x=0,y=0,previousX=0,previousY=0,startX=0,startY=0,tilt=0;
-  const actionSelector='a[href],button:not(:disabled),[role="button"]:not([aria-disabled="true"]),summary,label[for]';
-  const nativeSelector='input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog[open],.image-overlay:not(.v34-project-overlay),[role="dialog"]:not(.v34-project-dialog),button:disabled,[aria-disabled="true"],iframe';
-  const resetTarget=()=>{target?.classList.remove('v36-origami-target');target=null;};
+  let x=0,y=0,previousX=0,previousY=0,startX=0,startY=0,tilt=0,modal=null;
+  const actionSelector='a[href],button:not(:disabled),[role="button"]:not([aria-disabled="true"]),summary,label[for],input,textarea,select,[contenteditable="true"]';
+  // A native modal is above ordinary fixed elements. Use a non-interactive
+  // manual popover for the cursor only while a modal is open.
+  const popoverOpen=()=>typeof host.showPopover==='function'&&host.matches(':popover-open');
+  const syncLayer=()=>{
+    const current=document.querySelector('dialog[open]');
+    if(current===modal&&(!current||popoverOpen()))return;
+    if(host.hasAttribute('popover')){
+      if(popoverOpen())host.hidePopover();
+      host.removeAttribute('popover');
+    }
+    modal=current;
+    if(current&&typeof host.showPopover==='function'){
+      host.setAttribute('popover','manual');
+      try{host.showPopover();}catch{host.removeAttribute('popover');}
+    }
+    const fallback=!!current&&!popoverOpen();
+    root.classList.toggle('v37-origami-native',active&&fallback);
+    root.classList.toggle('v37-origami-active',active&&!fallback);
+    host.classList.toggle('is-visible',active&&!fallback);
+  };
   const setState=()=>{
     host.classList.toggle('is-hover',!!target?.closest(actionSelector));
     host.classList.toggle('is-pressed',pressed);
     host.classList.toggle('is-dragging',dragging);
   };
   const hide=()=>{
-    active=false;pressed=false;dragging=false;canDrag=false;tilt=0;
+    active=false;pressed=false;dragging=false;canDrag=false;tilt=0;target=null;
     cancelAnimationFrame(frame);frame=0;window.clearTimeout(settle);
-    resetTarget();host.classList.remove('is-visible','is-hover','is-pressed','is-dragging');
+    root.classList.remove('v37-origami-active','v37-origami-native');
+    host.classList.remove('is-visible','is-hover','is-pressed','is-dragging');
     marker.style.removeProperty('--v36-tilt');
+    if(host.hasAttribute('popover')){
+      if(popoverOpen())host.hidePopover();
+      host.removeAttribute('popover');
+    }
+    modal=null;
   };
   const draw=()=>{
     frame=0;if(!active)return;
@@ -868,19 +893,26 @@ function bindOrigamiPointer(host,marker){
   };
   const queue=()=>{if(!frame)frame=requestAnimationFrame(draw);};
   const update=e=>{
-    if(!media.matches||e.pointerType!=='mouse'||document.hidden||document.querySelector('dialog[open]')){hide();return;}
+    if(!media.matches||e.pointerType!=='mouse'||document.hidden){hide();return;}
     const hit=document.elementFromPoint(e.clientX,e.clientY);
-    if(!(hit instanceof Element)||hit.closest(nativeSelector)){hide();return;}
-    // Keep native text/resize/wait cursors and native selection feedback.
-    const cursor=hit===target?'none':getComputedStyle(hit).cursor;
-    if(/text|resize|wait|progress|not-allowed|no-drop|crosshair|zoom/.test(cursor)||window.getSelection()?.type==='Range'){hide();return;}
-    if(hit!==target){resetTarget();target=hit;target.classList.add('v36-origami-target');}
+    if(!(hit instanceof Element)||hit.closest('iframe')){hide();return;}
+    target=hit;
     x=e.clientX;y=e.clientY;
-    if(!active){active=true;previousX=x;previousY=y;tilt=0;draw();host.classList.add('is-visible');}
+    if(!active){active=true;previousX=x;previousY=y;tilt=0;draw();}
     else {tilt=Math.max(-13,Math.min(13,(x-previousX)*.7+(y-previousY)*.2));previousX=x;previousY=y;}
     if(pressed&&canDrag&&Math.hypot(x-startX,y-startY)>7)dragging=true;
+    // Selection is deliberately left to the browser; no preventDefault or
+    // user-select override. The global cursor class also covers text nodes.
+    syncLayer();
+    const fallback=!!modal&&!popoverOpen();
+    root.classList.toggle('v37-origami-native',fallback);
+    root.classList.toggle('v37-origami-active',!fallback);
+    host.classList.toggle('is-visible',!fallback);
     setState();queue();window.clearTimeout(settle);
     settle=window.setTimeout(()=>{tilt=0;queue();},75);
+  };
+  const refresh=()=>{
+    if(active)update({clientX:x,clientY:y,pointerType:'mouse'});
   };
   const down=e=>{
     if(e.button!==0||e.pointerType!=='mouse')return;
@@ -894,20 +926,25 @@ function bindOrigamiPointer(host,marker){
     pressed=false;dragging=false;canDrag=false;update(e);
   };
   const leave=e=>{if(!e.relatedTarget)hide();};
-  const selection=()=>{if(window.getSelection()?.type==='Range')hide();};
+  const cancel=()=>{pressed=false;dragging=false;canDrag=false;setState();refresh();};
   const blur=e=>{if(e.target===window)hide();};
   const change=()=>{hide();};
   const listeners=[
     [window,'pointermove',update],[window,'pointerover',update],
     [window,'pointerdown',down],[window,'pointerup',up],
-    [window,'pointercancel',hide],[window,'blur',blur],
-    [window,'scroll',hide],[window,'resize',hide],
+    [window,'pointercancel',cancel],[window,'blur',blur],
+    [window,'scroll',refresh],[window,'resize',refresh],
     [document,'pointerout',leave],[document,'visibilitychange',hide],
-    [document,'selectionchange',selection]
+    [document,'selectionchange',refresh],[document,'dragend',cancel]
   ];
   listeners.forEach(([node,name,fn])=>node.addEventListener(name,fn,{passive:true,capture:true}));
+  // Only react to actual dialog changes, not ordinary animations or typing.
+  const observer=new MutationObserver(records=>{
+    if(records.some(record=>record.type==='attributes'?record.target.matches('dialog'):Array.from(record.addedNodes).concat(Array.from(record.removedNodes)).some(node=>node instanceof Element&&(node.matches('dialog')||node.querySelector('dialog')))))refresh();
+  });
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
   media.addEventListener('change',change);
-  return ()=>{hide();listeners.forEach(([node,name,fn])=>node.removeEventListener(name,fn,true));media.removeEventListener('change',change);};
+  return ()=>{observer.disconnect();hide();listeners.forEach(([node,name,fn])=>node.removeEventListener(name,fn,true));media.removeEventListener('change',change);};
 }
 function CursorEffect(){
   const layer=useRef(null),pointer=useRef(null);

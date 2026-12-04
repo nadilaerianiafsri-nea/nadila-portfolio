@@ -1161,10 +1161,15 @@ main > :is(.section-padding,.work-section,.experience-section,.v2-section) :is(.
 .v36-origami-layer.is-pressed .v36-origami-fold { transform:scale(.75) rotate(-12deg); }
 .v36-origami-layer.is-pressed .v36-origami-wing { transform:rotate(12deg) scaleX(.72); }
 .v36-origami-layer.is-dragging .v36-origami-fold { transform:scale(.88) rotate(-22deg); }
+/* Maintain the cursor through native selection without changing user-select. */
+.v36-origami-layer[popover] { position:fixed; inset:0; width:auto; height:auto; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; pointer-events:none; overflow:hidden; }
+.v36-origami-layer[popover]::backdrop { background:transparent; pointer-events:none; }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  html:not(:has(dialog[open])) .v36-origami-target { cursor:none!important; }
+  html.v37-origami-active, html.v37-origami-active * { cursor:none!important; }
+  html.v37-origami-active iframe { cursor:auto!important; }
+  html.v37-origami-native, html.v37-origami-native * { cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M2%202%2027%2013%2015%2017%2010%2028Z%22%20fill%3D%22%23485642%22%20stroke%3D%22%23f7f5f0%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%202%2015%2017%2010%2028Z%22%20fill%3D%22%23242721%22%2F%3E%3Cpath%20d%3D%22M2%202%2015%2017%22%20fill%3D%22none%22%20stroke%3D%22%23f7f5f0%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E") 2 2, auto!important; }
+  html[data-theme="dark"].v37-origami-native, html[data-theme="dark"].v37-origami-native * { cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M2%202%2027%2013%2015%2017%2010%2028Z%22%20fill%3D%22%23cbd6bc%22%20stroke%3D%22%232f342d%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M2%202%2015%2017%2010%2028Z%22%20fill%3D%22%23f7f5f0%22%2F%3E%3Cpath%20d%3D%22M2%202%2015%2017%22%20fill%3D%22none%22%20stroke%3D%22%232f342d%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E") 2 2, auto!important; }
 }
-html:has(dialog[open]) .v36-origami-layer { visibility:hidden; }
 
 .v31-sheet-content { min-width:0; }
 /* Mobile sheet: 25% peek, 92% expanded, background dims proportionally to drag. */
