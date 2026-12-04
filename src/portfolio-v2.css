@@ -1268,3 +1268,113 @@ main > :is(.section-padding,.work-section,.experience-section,.v2-section) :is(.
   .v34-gallery-actions button { flex:1 1 auto; padding:8px; }
 }
 @media(prefers-reduced-motion:reduce) { .image-dialog.v34-project-dialog { animation:none; } .v34-project-back,.v34-gallery-actions button { transition:none; } }
+
+/* Ambient editorial motion: decorative layers behind content, existing palette only. */
+main#content > section { position:relative; isolation:isolate; }
+.v38-ambient {
+  position:absolute; inset:0; z-index:-1; display:block; overflow:hidden; pointer-events:none;
+  --v38-dot-color:var(--green); --v38-dot-static-opacity:.24; --v38-dot-dim:.045; --v38-dot-bright:.37;
+  opacity:1; transition:opacity 1.2s ease;
+}
+html[data-theme="dark"] .v38-ambient { --v38-dot-static-opacity:.28; --v38-dot-dim:.065; --v38-dot-bright:.46; }
+#contact .v38-ambient { --v38-dot-color:var(--v4-contact-accent); --v38-dot-static-opacity:.24; --v38-dot-dim:.05; --v38-dot-bright:.40; }
+.v38-ambient > span { position:absolute; inset:0; display:block; background-repeat:repeat; pointer-events:none; }
+.v38-dot-static {
+  opacity:var(--v38-dot-static-opacity); background-size:356px 324px;
+  background-image:radial-gradient(circle at 12% 18%,var(--v38-dot-color) .8px,transparent 1.3px),radial-gradient(circle at 72% 11%,var(--v38-dot-color) .65px,transparent 1.1px),radial-gradient(circle at 39% 63%,var(--v38-dot-color) .75px,transparent 1.2px),radial-gradient(circle at 88% 82%,var(--v38-dot-color) .85px,transparent 1.3px);
+}
+.v38-dot-flicker { opacity:var(--v38-dot-dim); animation:v38-dot-breathe 24s ease-in-out infinite; animation-play-state:paused; }
+.v38-dot-a { background-size:479px 407px; background-image:radial-gradient(circle at 31% 34%,var(--v38-dot-color) 1px,transparent 1.55px),radial-gradient(circle at 81% 74%,var(--v38-dot-color) .85px,transparent 1.4px); animation-delay:-3s; }
+.v38-dot-b { background-size:523px 463px; background-image:radial-gradient(circle at 68% 21%,var(--v38-dot-color) .85px,transparent 1.4px),radial-gradient(circle at 16% 86%,var(--v38-dot-color) 1px,transparent 1.5px); animation-duration:31s; animation-delay:-19s; }
+.v38-dot-c { background-size:641px 547px; background-image:radial-gradient(circle at 83% 48%,var(--v38-dot-color) .9px,transparent 1.5px); animation-duration:36s; animation-delay:-28s; }
+main#content > section:nth-of-type(even) .v38-dot-a { animation-delay:-14s; background-position:61px 43px; }
+main#content > section:nth-of-type(even) .v38-dot-b { animation-delay:-5s; background-position:107px 89px; }
+main#content > section:nth-of-type(3n) .v38-dot-c { animation-delay:-9s; }
+@keyframes v38-dot-breathe { 0%,100% { opacity:var(--v38-dot-dim); } 46%,55% { opacity:var(--v38-dot-bright); } }
+html:is([data-v4-intro="blank"],[data-v4-intro="photo"],[data-v4-intro="text"]) .v4-hero .v38-ambient { opacity:0; }
+.v38-in-view .v38-dot-flicker { animation-play-state:running; }
+
+/* A single thin highlight travels around selected existing card borders. */
+@property --v38-beam-angle { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+:is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card) { position:relative; isolation:isolate; }
+.v4-contact-cta { position:relative; isolation:isolate; }
+@supports (mask-composite:exclude) {
+  :is(.v6-service-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after {
+    content:''; position:absolute; inset:0; border-radius:inherit; padding:1px; z-index:2;
+    pointer-events:none; opacity:.84;
+    background:conic-gradient(from var(--v38-beam-angle),transparent 0deg 302deg,var(--green) 326deg,var(--coral) 343deg,transparent 360deg);
+    mask:linear-gradient(var(--paper) 0 0) content-box,linear-gradient(var(--paper) 0 0); mask-composite:exclude;
+    animation:v38-border-beam 9s linear infinite; animation-play-state:paused;
+  }
+  .v6-service-card:nth-child(3n+2)::after { animation-delay:-3s; }
+  .v6-service-card:nth-child(3n+3)::after { animation-delay:-6s; }
+  .v6-service-card:nth-child(n+4)::after { animation-duration:11s; }
+  .v38-in-view :is(.v6-service-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after { animation-play-state:running; }
+  html[data-theme="dark"] :is(.v6-service-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after { opacity:1; }
+  .v4-contact-cta::after { background:conic-gradient(from var(--v38-beam-angle),transparent 0deg 302deg,var(--v4-contact-accent) 326deg,var(--coral) 343deg,transparent 360deg); }
+}
+@keyframes v38-border-beam { to { --v38-beam-angle:360deg; } }
+
+/* Spotlight is independent of the existing origami pointer and never captures events. */
+@media(hover:hover) and (pointer:fine) {
+  :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card)::before {
+    content:''; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+    background:radial-gradient(circle 145px at var(--v38-spot-x,50%) var(--v38-spot-y,50%),var(--green),transparent 76%);
+    opacity:0; transition:opacity .35s ease;
+  }
+  :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card).v38-spotlight-active::before { opacity:.10; }
+  html[data-theme="dark"] :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card).v38-spotlight-active::before { opacity:.13; }
+}
+/* A small sweep over the existing logo; preserve original brand-color hover. */
+.v38-logo-shell,.stack-list .stack-row .stack-tools .v38-logo-shell { position:relative; display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; padding:0; border:0; background:transparent; border-radius:0; }
+.v38-logo-shell::after {
+  content:''; position:absolute; inset:0; pointer-events:none; opacity:0;
+  background:linear-gradient(112deg,transparent 35%,var(--paper) 49%,transparent 63%);
+  clip-path:inset(0 100% 0 0);
+}
+@media(hover:hover) and (pointer:fine) {
+  .v6-tool-tile:hover .v38-logo-shell::after { animation:v38-logo-shimmer 1.05s ease-out both; }
+}
+@keyframes v38-logo-shimmer {
+  0% { opacity:0; clip-path:inset(0 100% 0 0); }
+  30% { opacity:.45; }
+  65% { opacity:.32; clip-path:inset(0 0 0 30%); }
+  100% { opacity:0; clip-path:inset(0 0 0 100%); }
+}
+/* The light follows exactly the existing GSAP Journey driver. */
+.v38-journey-tip {
+  position:absolute; left:50%; top:var(--v38-trail-progress,0%); width:9px; height:34px;
+  transform:translate(-3.5px,-100%); pointer-events:none; z-index:0; opacity:0;
+  background:radial-gradient(ellipse at 50% 88%,var(--green),transparent 72%);
+  transition:opacity .25s ease;
+}
+.v31-journey-motion.v38-trail-visible .v38-journey-tip { opacity:.55; }
+html[data-theme="dark"] .v31-journey-motion.v38-trail-visible .v38-journey-tip { opacity:.8; }
+
+/* Pause is intentionally a small text action, not another navbar icon. */
+.footer:has(.v38-motion-toggle) { flex-wrap:wrap; }
+.v38-motion-toggle { font:inherit; color:inherit; background:none; padding:3px 0; border:0; border-bottom:1px solid transparent; cursor:pointer; transition:color .2s,border-color .2s; }
+.v38-motion-toggle:focus-visible { outline:1px solid var(--green); outline-offset:4px; }
+@media(hover:hover) and (pointer:fine) { .v38-motion-toggle:hover { color:var(--green); border-color:currentColor; } }
+@media(max-width:720px) {
+  .v38-dot-static { background-size:470px 436px; }
+  .v38-dot-a { background-size:560px 530px; }
+  .v38-dot-b { background-size:640px 610px; }
+  .v38-dot-c { display:none!important; }
+  .v38-logo-shell,.stack-list .stack-row .stack-tools .v38-logo-shell { width:30px; height:30px; flex-basis:30px; }
+  .v38-journey-tip { left:24px; }
+  /* Mobile keeps the active work card and service cards, with gentler border timing. */
+  .v6-service-card::after { animation-duration:13s!important; }
+}
+html:is(.v38-motion-paused,.v38-page-hidden) .v38-dot-flicker,
+html:is(.v38-motion-paused,.v38-page-hidden) :is(.v6-service-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after { animation-play-state:paused!important; }
+html.v38-motion-paused .v38-logo-shell::after { animation:none!important; opacity:0; }
+html.v38-motion-paused .v38-journey-tip { opacity:0!important; }
+html.v38-motion-paused :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card)::before { opacity:0!important; }
+@media(prefers-reduced-motion:reduce) {
+  .v38-ambient { transition:none; }
+  .v38-dot-flicker { animation:none!important; opacity:var(--v38-dot-dim); }
+  :is(.v6-service-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after,.v38-logo-shell::after { animation:none!important; display:none; }
+  :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card)::before,.v38-journey-tip { display:none; }
+  .v38-motion-toggle { transition:none; }
+}
