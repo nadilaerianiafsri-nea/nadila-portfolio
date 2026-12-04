@@ -333,7 +333,7 @@ function ImagePreview({preview,t,lang,onClose}) {
 function usePortfolioScrollEffects(lang, stackFilter) {
   useLayoutEffect(()=>{
     const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const selectors=['.v31-work-reveal','.v5-category-nav','.v6-service-card','.v6-workspace-group','.about-text','.stack-row','.v2-evidence-card','.contact-layout > div','.v4-education-card'];
+    const selectors=['.v31-work-reveal','.v5-category-nav','.v6-service-card','.v6-workspace-group','.about-text','.v40-capabilities','.stack-row','.v2-evidence-card','.contact-layout > div','.v4-education-card'];
     const nodes=Array.from(document.querySelectorAll(selectors.join(',')));
     const states=new Map(nodes.map(node=>[node,'new']));
     let frame=0;
@@ -559,6 +559,74 @@ const SERVICES=[
  ['Database Management','Pengelolaan Basis Data','SQL','Database design and management for application needs.','Perancangan dan pengelolaan basis data untuk kebutuhan aplikasi.'],
  ['Deployment & Maintenance','Deployment & Pemeliharaan','Docker','Application deployment and troubleshooting in Linux environments.','Deployment aplikasi dan troubleshooting pada lingkungan Linux.']
 ];
+// Connected capabilities: a compact, bilingual map of the existing project skills.
+const CAPABILITIES=[
+  {id:'frontend',icon:'Web Development',en:['Frontend Experience','Responsive, user-centered interfaces.','React and Next.js interfaces for web applications.'],idText:['Antarmuka Frontend','Antarmuka responsif dan berorientasi pengguna.','Antarmuka React dan Next.js untuk aplikasi web.']},
+  {id:'backend',icon:'Backend Development',en:['Backend Logic','REST APIs and application logic.','Backend services, authentication and API integration.'],idText:['Logika Backend','REST API dan logika aplikasi.','Layanan backend, autentikasi, dan integrasi API.']},
+  {id:'database',icon:'SQL',en:['Database Design','Structured data and database management.','Database design and data management for applications.'],idText:['Desain Basis Data','Data terstruktur dan pengelolaan basis data.','Perancangan basis data untuk kebutuhan aplikasi.']},
+  {id:'deployment',icon:'Docker',en:['Deployment','Application deployment and maintenance.','Docker Compose and Linux VPS deployment.'],idText:['Deployment','Deployment dan pemeliharaan aplikasi.','Deployment dengan Docker Compose dan VPS Linux.']},
+  {id:'data',icon:'Data Visualization',en:['AI & Data Support','Data analysis and applied machine learning.','Forecasting, data visualization and NLP projects.'],idText:['AI & Analisis Data','Analisis data dan penerapan machine learning.','Proyek peramalan, visualisasi data, dan NLP.']}
+];
+function ConnectedCapabilities({lang}){
+  const diagramRef=useRef(null);
+  const [selected,setSelected]=useState(null);
+  const [geometry,setGeometry]=useState({width:1,height:1,paths:[]});
+  const id=lang==='id';
+  const copy=item=>id?item.idText:item.en;
+  const active=CAPABILITIES.find(item=>item.id===selected);
+  useLayoutEffect(()=>{
+    const diagram=diagramRef.current;if(!diagram)return;
+    let frame=0;
+    const measure=()=>{
+      frame=0;
+      const core=diagram.querySelector('.v40-cap-core');
+      const width=diagram.clientWidth,height=diagram.clientHeight;
+      if(!core||!width||!height)return;
+      // offset geometry ignores hover transforms so lines do not jump.
+      const rect=el=>({x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight});
+      const c=rect(core),cx=c.x+c.w/2,cy=c.y+c.h/2;
+      const compact=core.offsetWidth>width*.7;
+      const paths=CAPABILITIES.map(item=>{
+        const node=diagram.querySelector(`[data-capability="${item.id}"]`);if(!node)return null;
+        const r=rect(node),nx=r.x+r.w/2,ny=r.y+r.h/2;
+        let x1,y1,x2,y2,d;
+        if(compact){
+          x1=cx;y1=c.y+c.h;
+          if(Math.abs(nx-cx)<r.w*.2){x2=nx;y2=r.y;d=`M${x1} ${y1} V${y2}`;}
+          else{x2=nx<cx?r.x+r.w:r.x;y2=ny;d=`M${x1} ${y1} V${y2} H${x2}`;}
+        }else if(item.id==='frontend'||item.id==='backend'){
+          const left=item.id==='frontend';
+          x1=c.x+c.w*(left ? .28 : .72);y1=c.y;x2=left?r.x+r.w:r.x;y2=ny;
+          d=`M${x1} ${y1} C${x1} ${y2},${x1} ${y2},${x2} ${y2}`;
+        }else if(item.id==='data'){
+          x1=cx;y1=c.y+c.h;x2=nx;y2=r.y;d=`M${x1} ${y1} L${x2} ${y2}`;
+        }else{
+          const left=item.id==='database';x1=left?c.x:c.x+c.w;y1=cy;x2=left?r.x+r.w:r.x;y2=ny;
+          d=`M${x1} ${y1} C${(x1+x2)/2} ${y1},${(x1+x2)/2} ${y2},${x2} ${y2}`;
+        }
+        return {id:item.id,d,x:x2,y:y2};
+      }).filter(Boolean);
+      setGeometry(old=>old.width===width&&old.height===height&&JSON.stringify(old.paths)===JSON.stringify(paths)?old:{width,height,paths});
+    };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure);};
+    const observer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(schedule);
+    observer?.observe(diagram);Array.from(diagram.children).filter(el=>el.matches('.v40-cap-node,.v40-cap-core')).forEach(el=>observer?.observe(el));
+    window.addEventListener('resize',schedule);measure();
+    return ()=>{cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',schedule);};
+  },[lang]);
+  return <div className="v40-capabilities" role="group" aria-label={id?'Keterkaitan bidang keahlian':'Connected capabilities'}>
+    <div ref={diagramRef} className={`v40-cap-diagram${selected?' has-selection':''}`}>
+      <svg className="v40-cap-connectors" viewBox={`0 0 ${geometry.width} ${geometry.height}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        {geometry.paths.map((path,i)=><g key={path.id} className={`v40-cap-link v40-link-${path.id}${selected===path.id?' is-selected':''}`} style={{'--v40-delay':`${-i*1.65}s`}}>
+          <path className="v40-cap-line" d={path.d}/><path className="v40-cap-pulse" pathLength="100" d={path.d}/><circle className="v40-cap-joint" cx={path.x} cy={path.y} r="2.4"/>
+        </g>)}
+      </svg>
+      <article className="v40-cap-core"><TechnologyMark name="Full-Stack Development"/><h3>{id?'Pengembangan Produk Digital':'Digital Product Development'}</h3><p aria-live="polite">{active?copy(active)[2]:id?'Pengembangan solusi digital dari antarmuka hingga deployment.':'End-to-end digital solutions, from interfaces to deployment.'}</p></article>
+      {CAPABILITIES.map((item,i)=><button key={item.id} type="button" data-capability={item.id} aria-pressed={selected===item.id} className={`v40-cap-node${selected===item.id?' is-selected':''}`} onClick={()=>setSelected(value=>value===item.id?null:item.id)} style={{'--v40-enter-delay':`${i*75}ms`}}><span className="v40-cap-node-head"><TechnologyMark name={item.icon}/><span className="v40-cap-title">{copy(item)[0]}</span></span><span className="v40-cap-desc">{copy(item)[1]}</span></button>)}
+    </div>
+  </div>;
+}
+
 function WhatIDo({lang}){return <section id="services" className="v6-services shell section-padding" aria-labelledby="services-title"><AmbientDots/><div className="v6-services-heading"><SectionTitle id="services-title" text={lang==='id'?'Bidang keahlian':'What I do'}/></div><div className="v6-service-grid">{SERVICES.map(([en,id,icon,desc,descId],i)=><article className="v6-service-card" key={en}><div className="v6-service-top"><TechnologyMark name={icon}/><span>{String(i+1).padStart(2,'0')}</span></div><h3>{lang==='id'?id:en}</h3><p>{lang==='id'?descId:desc}</p></article>)}</div></section>;}
 const WORKSPACE=[['Development','Pengembangan',['Visual Studio Code','Google Chrome']],['Platforms','Platform',['GitHub','Netlify']],['Design & Prototyping','Desain & Prototipe',['Figma','Canva']],['AI & Productivity','AI & Produktivitas',['ChatGPT','Codex','Gemini','Claude','Figma Make']]];
 function ToolTile({name}){return <span className="v6-tool-tile" data-tool={name}><span className="v38-logo-shell"><TechnologyMark name={name}/></span><span className="v6-tool-label">{name}</span></span>;}
@@ -1074,7 +1142,7 @@ export default function App(){
       <Hero t={t} lang={lang} onContact={()=>setContactOpen(true)} cvAvailable={cvAvailable}/>
       <WhatIDo lang={lang}/>
       <section className="work-section v5-work" id="work" aria-labelledby="work-title"><AmbientDots/><div className="shell"><div className="section-heading work-heading"><div><SectionMark>{t.workEyebrow}</SectionMark><SectionTitle id="work-title" text={lang==='id'?'Jelajahi ':'Explore my '} accent={lang==='id'?'karyaku.':'work.'}/></div><p>{t.workIntro}</p></div><WorkFilters filter={filter} setFilter={setFilter} lang={lang}/><div className="v31-work-reveal"><WorkShowcaseTransition filter={filter} t={t} lang={lang} onPreview={setPreview}/></div></div></section>
-      <section className="about-section shell section-padding" id="about" aria-labelledby="about-title"><AmbientDots/><div className="about-heading"><SectionMark>{t.aboutEyebrow}</SectionMark><SectionTitle id="about-title" text={t.aboutTitleA} accent={t.aboutTitleB} lineBreak/></div><div className="about-text"><p className="about-lead">{t.aboutP1}</p><p>{t.aboutP2}</p><div className="about-principles"><span>{t.aboutSideTitle}</span>{t.aboutFocus.map((item,i)=><div key={i}><b>0{i+1}</b><span>{item}</span><Arrow diagonal size={14}/></div>)}</div></div></section>
+      <section className="about-section shell section-padding" id="about" aria-labelledby="about-title"><AmbientDots/><div className="about-heading"><SectionMark>{t.aboutEyebrow}</SectionMark><SectionTitle id="about-title" text={t.aboutTitleA} accent={t.aboutTitleB} lineBreak/><ConnectedCapabilities lang={lang}/></div><div className="about-text"><p className="about-lead">{t.aboutP1}</p><p>{t.aboutP2}</p><div className="about-principles"><span>{t.aboutSideTitle}</span>{t.aboutFocus.map((item,i)=><div key={i}><b>0{i+1}</b><span>{item}</span><Arrow diagonal size={14}/></div>)}</div></div></section>
       <Journey t={t} lang={lang}/>
       <Education t={t} lang={lang}/>
       <section className="stack-section shell section-padding" id="stack" aria-labelledby="stack-title"><AmbientDots/><div className="stack-heading"><SectionMark>{t.stackEyebrow}</SectionMark><SectionTitle id="stack-title" text={t.stackTitle}/><p>{t.stackIntro}</p></div><div className="v3-stack-filter"><label htmlFor="stack-filter">{lang==='id'?'Kategori teknologi':'Technology category'}</label><select id="stack-filter" value={stackFilter} onChange={e=>setStackFilter(Number(e.target.value))}><option value={-1}>{lang==='id'?'Semua kategori':'All categories'}</option>{STACK.map((group,i)=><option key={i} value={i}>{localize(group.name,lang)}</option>)}</select></div><div className="stack-list">{STACK.map((group,i)=>(stackFilter===-1||stackFilter===i)&&<div className="stack-row" key={i}><span className="stack-counter">{String(i+1).padStart(2,'0')}</span><h3>{localize(group.name,lang)}</h3><div className="stack-tools">{group.items.map(item=><ToolTile key={item} name={item}/>)}</div></div>)}</div></section>
