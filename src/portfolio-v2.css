@@ -1182,3 +1182,28 @@ main > :is(.section-padding,.work-section,.experience-section,.v2-section) :is(.
 @media(hover:none),(pointer:coarse){.v31-cursor-layer{display:none;}}
 
 @media(max-width:720px){main > .v4-hero { min-height:0; padding-block:26px 36px; }.v31-journey-motion .v7-journey-event:not(.v31-reached) .v7-journey-card,.v31-journey-motion .v7-journey-event:nth-of-type(even):not(.v31-reached) .v7-journey-card { transform:translateX(-12px); }}
+
+/* Section title typing and compact, replayable card entrances. */
+.v32-section-title { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.v32-title-untyped { visibility:hidden; }
+/* Use the independent translate property to preserve existing hover transforms.
+   Animate card groups, not nested tool tiles or individual carousel slides. */
+.v31-reveal-active:is(.v6-service-card,.v6-workspace-group,.v2-evidence-card,.v4-education-card,.stack-row) {
+  animation:v32-card-enter .72s cubic-bezier(.22,1,.36,1) backwards;
+}
+@keyframes v32-card-enter {
+  from { opacity:0; translate:0 16px; }
+  to { opacity:1; translate:0 0; }
+}
+@media(min-width:721px) {
+  .v31-reveal-active:is(.v6-service-card,.v6-workspace-group,.v2-evidence-card):nth-child(3n+2) { animation-delay:60ms; }
+  .v31-reveal-active:is(.v6-service-card,.v6-workspace-group,.v2-evidence-card):nth-child(3n+3) { animation-delay:120ms; }
+}
+.v31-reveal-active:is(.v6-service-card,.v6-workspace-group,.v2-evidence-card,.v4-education-card,.stack-row):focus-within { animation:none; }
+@media(max-width:720px) {
+  .v31-reveal-active:is(.v6-service-card,.v6-workspace-group,.v2-evidence-card,.v4-education-card,.stack-row) { animation-duration:.58s; animation-delay:0ms; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .v32-title-untyped { visibility:visible; }
+  .v31-reveal-active:is(.v6-service-card,.v6-workspace-group,.v2-evidence-card,.v4-education-card,.stack-row) { animation:none!important; translate:none!important; }
+}

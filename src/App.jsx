@@ -417,54 +417,80 @@ function useHeroEntrance(t,lang){
   // The effect above is cancelled on unmount/language changes; a completed intro never replays.
   return {stage,counts,finish};
 }
-// Section headings type on entry, reset only after fully leaving the viewport.
+// Section headings replay when they leave and re-enter the usable viewport.
+// The full text stays in the layout; only the visibility of the untyped suffix changes.
+function observeSectionTitle(node,total,writeCount){
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const headingGroup=node.closest('.work-heading,.v6-services-heading,.about-heading,.stack-heading,.v4-education-heading,.v7-journey-heading,.contact-layout > div');
+  let phase='initial',timer=0,frame=0,disposed=false;
+  const stop=()=>{window.clearTimeout(timer);timer=0;};
+  const reset=()=>{
+    if(phase==='waiting')return;
+    stop();phase='waiting';writeCount(0);
+  };
+  const start=()=>{
+    phase='typing';let n=0;writeCount(0);
+    const type=()=>{
+      if(disposed||phase!=='typing')return;
+      n=Math.min(n+1,total);writeCount(n);
+      if(n<total)timer=window.setTimeout(type,55);
+      else{timer=0;phase='finished';}
+    };
+    timer=window.setTimeout(type,220);
+  };
+  const update=()=>{
+    frame=0;if(disposed)return;
+    if(motion.matches){
+      if(phase!=='static'){stop();phase='static';writeCount(total);}
+      return;
+    }
+    if(phase==='initial'||phase==='static')reset();
+    const intro=document.documentElement.dataset.v4Intro;
+    if(intro&&intro!=='done'){reset();return;}
+    const rect=node.getBoundingClientRect();
+    const vh=window.innerHeight;
+    const header=document.querySelector('.site-header');
+    const top=Math.max(0,Math.min(vh*.25,header?.getBoundingClientRect().bottom||0));
+    const visible=Math.max(0,Math.min(rect.bottom,vh)-Math.max(rect.top,top));
+    // Rearm only when no part is visible, including behind the fixed header.
+    if(rect.height<=0||visible<=0){reset();return;}
+    const ready=visible>=Math.min(rect.height*.35,(vh-top)*.22)&&rect.top<vh*.80;
+    // The existing section fade may still be pending. Do not spend the typing
+    // animation on a hidden heading; the class observer retries on reveal.
+    if(phase==='waiting'&&ready&&!node.closest('.v31-reveal-pending'))start();
+  };
+  const queue=()=>{if(!disposed&&!frame)frame=window.requestAnimationFrame(update);};
+  const intersection=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(queue,{threshold:[0,.35,1]});
+  intersection?.observe(node);
+  const mutations=new MutationObserver(queue);
+  mutations.observe(document.documentElement,{attributes:true,attributeFilter:['data-v4-intro']});
+  if(headingGroup)mutations.observe(headingGroup,{attributes:true,attributeFilter:['class']});
+  const resize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(queue);
+  resize?.observe(node);
+  window.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('resize',queue);
+  motion.addEventListener('change',queue);
+  update();
+  return ()=>{
+    disposed=true;stop();window.cancelAnimationFrame(frame);
+    intersection?.disconnect();mutations.disconnect();resize?.disconnect();
+    window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);
+    motion.removeEventListener('change',queue);
+  };
+}
 function SectionTitle({id,text,accent='',lineBreak=false}){
   const root=useRef(null);
   const total=text.length+accent.length;
   const [count,setCount]=useState(total);
   useLayoutEffect(()=>{
-    const node=root.current;
-    if(!node)return;
-    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-    let observer=null,introObserver=null,timer=0,played=false,visible=false;
-    const stop=()=>window.clearTimeout(timer);
-    const reset=()=>{stop();played=false;setCount(0);};
-    const start=()=>{
-      if(played||!visible||motion.matches)return;
-      const intro=document.documentElement.dataset.v4Intro;
-      if(intro&&intro!=='done')return;
-      played=true;
-      let n=0;
-      setCount(0);
-      const type=()=>{n+=1;setCount(n);if(n<total)timer=window.setTimeout(type,38);};
-      timer=window.setTimeout(type,180);
-    };
-    const configure=()=>{
-      observer?.disconnect();
-      introObserver?.disconnect();
-      stop();played=false;visible=false;
-      if(motion.matches||typeof IntersectionObserver==='undefined'){setCount(total);return;}
-      setCount(0);
-      observer=new IntersectionObserver(entries=>{
-        for(const entry of entries){
-          if(!entry.isIntersecting){visible=false;reset();}
-          else if(entry.intersectionRatio>=.35){visible=true;start();}
-          else{visible=false;}
-        }
-      },{threshold:[0,.35]});
-      observer.observe(node);
-      introObserver=new MutationObserver(start);
-      introObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-v4-intro']});
-    };
-    configure();
-    motion.addEventListener('change',configure);
-    return ()=>{stop();observer?.disconnect();introObserver?.disconnect();motion.removeEventListener('change',configure);};
+    if(!root.current)return;
+    return observeSectionTitle(root.current,total,setCount);
   },[text,accent,total]);
   const part=(value,offset)=>{
     const n=Math.max(0,Math.min(value.length,count-offset));
-    return <>{value.slice(0,n)}<span style={{visibility:'hidden'}}>{value.slice(n)}</span></>;
+    return <>{value.slice(0,n)}{n<value.length&&<span className="v32-title-untyped">{value.slice(n)}</span>}</>;
   };
-  return <h2 id={id} aria-label={text+(lineBreak?' ':'')+accent}><span aria-hidden="true">{part(text,0)}{lineBreak&&<br/>}{accent&&<em>{part(accent,text.length)}</em>}</span></h2>;
+  return <h2 ref={root} className="v32-section-title" id={id} aria-label={text+(lineBreak?' ':'')+accent}><span aria-hidden="true">{part(text,0)}{lineBreak&&<br/>}{accent&&<em>{part(accent,text.length)}</em>}</span></h2>;
 }
 function TypedText({text,count,done}){
   return <span className="v4-typed"><span className="v3-sr-only">{text}</span><span className="v4-typed-measure" aria-hidden="true">{text}</span><span className="v4-typed-visible" aria-hidden="true">{done?text:text.slice(0,count)}</span></span>;
@@ -553,7 +579,7 @@ function Journey({t,lang}){
     });
     return ()=>mm.revert();
   },[]);
-  return <section ref={root} className="experience-section v7-journey" id="experience" aria-labelledby="experience-title"><div className="shell"><div className="v7-journey-heading"><SectionMark>{id?'PERJALANAN SAYA':'MY JOURNEY'}</SectionMark><SectionTitle id="experience-title" text={id?'Perjalanan ':'The journey '} accent={id?'sejauh ini.':'so far.'}/><p>{id?'Belajar, berkarya, dan berkembang melalui setiap pengalaman.':'Learning, building, and growing through every experience.'}</p></div><div className="v7-journey-track"><span className="v7-journey-progress" aria-hidden="true"/><ol className="v7-journey-list">{JOURNEY.map(([year,category,categoryId,title,titleId,desc,descId],i)=><li className="v7-journey-event" key={i}><span className="v7-journey-year">{year==='NOW'&&id?'KINI':year}</span><article className="v7-journey-card"><span className="v7-journey-category">{id?categoryId:category}</span><h3>{id?titleId:title}</h3><p>{category==='Professional Experience'?t.internDesc:id?descId:desc}</p>{category==='Professional Experience'&&<p className="v7-journey-date">{t.internDate}</p>}</article></li>)}</ol></div></div></section>;
+  return <section ref={root} className="experience-section v7-journey" id="experience" aria-labelledby="experience-title"><div className="shell"><div className="v7-journey-heading"><SectionMark>{id?'PERJALANAN SAYA':'MY JOURNEY'}</SectionMark><SectionTitle id="experience-title" text={id?'Perjalanan ':'The journey '} accent={id?'sejauh ini.':'so far.'}/></div><div className="v7-journey-track"><span className="v7-journey-progress" aria-hidden="true"/><ol className="v7-journey-list">{JOURNEY.map(([year,category,categoryId,title,titleId,desc,descId],i)=><li className="v7-journey-event" key={i}><span className="v7-journey-year">{year==='NOW'&&id?'KINI':year}</span><article className="v7-journey-card"><span className="v7-journey-category">{id?categoryId:category}</span><h3>{id?titleId:title}</h3><p>{category==='Professional Experience'?t.internDesc:id?descId:desc}</p>{category==='Professional Experience'&&<p className="v7-journey-date">{t.internDate}</p>}</article></li>)}</ol></div></div></section>;
 }
 function AnimatedGpa({lang}){
   const root=useRef(null);
