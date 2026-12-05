@@ -1296,21 +1296,21 @@ html:is([data-v4-intro="blank"],[data-v4-intro="photo"],[data-v4-intro="text"]) 
 
 /* A single thin highlight travels around selected existing card borders. */
 @property --v38-beam-angle { syntax:'<angle>'; inherits:false; initial-value:0deg; }
-:is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card) { position:relative; isolation:isolate; }
+:is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.stack-row,.v6-tool-tile) { position:relative; isolation:isolate; }
 .v4-contact-cta { position:relative; isolation:isolate; }
 @supports (mask-composite:exclude) {
-  :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after {
+  :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta,.stack-row,.v6-tool-tile)::after {
     content:''; position:absolute; inset:0; border-radius:inherit; padding:2.5px; z-index:2;
     pointer-events:none; opacity:1;
     background:conic-gradient(from var(--v38-beam-angle),transparent 0deg 255deg,transparent 272deg,var(--green) 301deg,var(--ink) 321deg,var(--coral) 336deg,transparent 360deg);
     mask:linear-gradient(var(--paper) 0 0) content-box,linear-gradient(var(--paper) 0 0); mask-composite:exclude;
     animation:v38-border-beam 8s linear infinite; animation-play-state:paused;
   }
-  :is(.v6-service-card,.v6-workspace-group,.v2-evidence-card):nth-child(3n+2)::after,.v7-journey-event:nth-child(even) .v7-journey-card::after { animation-delay:-2.7s; }
-  :is(.v6-service-card,.v6-workspace-group,.v2-evidence-card):nth-child(3n+3)::after { animation-delay:-5.4s; }
+  :is(.v6-service-card,.v6-workspace-group,.v2-evidence-card,.stack-row,.v6-tool-tile):nth-child(3n+2)::after,.v7-journey-event:nth-child(even) .v7-journey-card::after { animation-delay:-2.7s; }
+  :is(.v6-service-card,.v6-workspace-group,.v2-evidence-card,.stack-row,.v6-tool-tile):nth-child(3n+3)::after { animation-delay:-5.4s; }
   .v6-service-card:nth-child(n+4)::after { animation-duration:11s; }
-  .v38-in-view :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after { animation-play-state:running; }
-  html[data-theme="dark"] :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after { background:conic-gradient(from var(--v38-beam-angle),transparent 0deg 255deg,transparent 272deg,var(--green) 301deg,var(--ink) 321deg,var(--coral) 336deg,transparent 360deg); }
+  .v38-in-view :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta,.stack-row,.v6-tool-tile)::after { animation-play-state:running; }
+  html[data-theme="dark"] :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta,.stack-row,.v6-tool-tile)::after { background:conic-gradient(from var(--v38-beam-angle),transparent 0deg 255deg,transparent 272deg,var(--green) 301deg,var(--ink) 321deg,var(--coral) 336deg,transparent 360deg); }
   .v4-contact-cta::after,html[data-theme="dark"] .v4-contact-cta::after { background:conic-gradient(from var(--v38-beam-angle),transparent 0deg 255deg,transparent 272deg,var(--green) 301deg,var(--v4-contact-bg) 321deg,var(--coral) 336deg,transparent 360deg); }
 }
 @keyframes v38-border-beam { to { --v38-beam-angle:360deg; } }
@@ -1364,17 +1364,17 @@ html[data-theme="dark"] .v31-journey-motion.v38-trail-visible .v38-journey-tip {
   .v38-logo-shell,.stack-list .stack-row .stack-tools .v38-logo-shell { width:30px; height:30px; flex-basis:30px; }
   .v38-journey-tip { left:24px; }
   /* Mobile keeps the active work card and service cards, with gentler border timing. */
-  :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after { padding:2px; animation-duration:12s!important; }
+  :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta,.stack-row,.v6-tool-tile)::after { padding:2px; animation-duration:12s!important; }
 }
 html:is(.v38-motion-paused,.v38-page-hidden) .v38-dot-flicker,
-html:is(.v38-motion-paused,.v38-page-hidden) :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after { animation-play-state:paused!important; }
+html:is(.v38-motion-paused,.v38-page-hidden) :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta,.stack-row,.v6-tool-tile)::after { animation-play-state:paused!important; }
 html.v38-motion-paused .v38-logo-shell::after { animation:none!important; opacity:0; }
 html.v38-motion-paused .v38-journey-tip { opacity:0!important; }
 html.v38-motion-paused :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card)::before { opacity:0!important; }
 @media(prefers-reduced-motion:reduce) {
   .v38-ambient { transition:none; }
   .v38-dot-flicker { animation:none!important; opacity:var(--v38-dot-dim); }
-  :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta)::after,.v38-logo-shell::after { animation:none!important; display:none; }
+  :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card,.v2-evidence-card,.v5-coverflow-card.is-active,.v4-contact-cta,.stack-row,.v6-tool-tile)::after,.v38-logo-shell::after { animation:none!important; display:none; }
   :is(.v6-service-card,.v6-workspace-group,.v7-journey-card,.v4-education-card)::before,.v38-journey-tip { display:none; }
   .v38-motion-toggle { transition:none; }
 }
@@ -1449,4 +1449,22 @@ html:is(.v38-motion-paused,.v38-page-hidden) .v40-cap-pulse,html:is(.v38-motion-
 @media(prefers-reduced-motion:reduce) {
   .v40-cap-pulse,.v40-cap-core::after { animation:none!important; display:none; }
   .v40-cap-node,.v40-cap-line,.v40-capabilities.v31-reveal-active .v40-cap-node { animation:none!important; transition:none!important; transform:none!important; }
+}
+
+/* Revision 41: technology/workspace tiles use the existing border beam. */
+@supports (mask-composite:exclude) {
+  #stack .v6-tool-tile::after,#workspace .v6-tool-tile::after {
+    padding:1.5px;
+    animation-duration:12s;
+    opacity:.72;
+  }
+  #stack .v6-tool-tile:nth-child(4n+2)::after,#workspace .v6-tool-tile:nth-child(4n+2)::after { animation-delay:-3s; }
+  #stack .v6-tool-tile:nth-child(4n+3)::after,#workspace .v6-tool-tile:nth-child(4n+3)::after { animation-delay:-6s; }
+  #stack .v6-tool-tile:nth-child(4n)::after,#workspace .v6-tool-tile:nth-child(4n)::after { animation-delay:-9s; }
+  @media(hover:hover) and (pointer:fine) {
+    #stack .v6-tool-tile:hover::after,#workspace .v6-tool-tile:hover::after { opacity:1; padding:2px; }
+  }
+  @media(max-width:720px) {
+    #stack .v6-tool-tile::after,#workspace .v6-tool-tile::after { padding:1.5px; animation-duration:16s!important; }
+  }
 }
