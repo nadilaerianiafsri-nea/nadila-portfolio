@@ -1498,9 +1498,8 @@ html:is(.v38-motion-paused,.v38-page-hidden) .v40-cap-pulse,html:is(.v38-motion-
   }
 }
 
-/* Revision 46: layered editorial portrait arches, inspired by the supplied
-   reference. The former circular seal is removed. All sizing is local to
-   the portrait; the existing photo border beam remains untouched. */
+/* Revision 48: quieter olive arches and a fully visible curved caption.
+   Keep the original photo proportions and existing animated border. */
 .v4-hero .hero-photo-column { width:min(100%,515px); min-width:0; padding-bottom:0; }
 .v4-hero .v46-portrait-stage {
   position:relative; isolation:isolate; width:100%; max-width:460px;
@@ -1510,13 +1509,14 @@ html:is(.v38-motion-paused,.v38-page-hidden) .v40-cap-pulse,html:is(.v38-motion-
   position:absolute; inset:0; z-index:0; width:100%; height:100%;
   display:block; overflow:hidden; pointer-events:none;
 }
-.v46-arch-back { fill:var(--green); }
-.v46-arch-front { fill:color-mix(in srgb,var(--green) 58%,var(--ink)); }
+.v46-arch-back { fill:color-mix(in srgb,var(--green) 18%,var(--soft)); }
+.v46-arch-front { fill:color-mix(in srgb,var(--green) 55%,var(--soft)); }
 .v46-arch-caption {
-  fill:var(--v4-on-accent); font-family:var(--serif); font-size:22px;
-  font-weight:400; letter-spacing:.015em;
+  fill:var(--ink); font-family:var(--serif); font-size:20px;
+  font-weight:400; letter-spacing:.02em;
 }
-html[data-theme="dark"] .v46-arch-front { fill:var(--soft); }
+html[data-theme="dark"] .v46-arch-back { fill:color-mix(in srgb,var(--green) 20%,var(--soft)); }
+html[data-theme="dark"] .v46-arch-front { fill:color-mix(in srgb,var(--green) 8%,var(--soft)); }
 .v4-hero .v46-portrait-stage .hero-photo-frame {
   position:absolute; z-index:1; left:9.5%; top:15.813953%;
   width:70.5%; height:81.976744%; max-height:none; aspect-ratio:4 / 5;
@@ -1529,4 +1529,36 @@ html[data-theme="dark"] .v46-arch-front { fill:var(--soft); }
 }
 @media(max-width:720px) {
   .v4-hero .hero-photo-column { width:min(100%,375px); }
+}
+
+/* Revision 48: constrain the mobile Hero and its navigation to the viewport.
+   Avoid clipping the portrait, caption, hero copy, or hamburger control. */
+@media(max-width:720px) {
+  #root, main#content { min-width:0; max-width:100%; }
+  .site-header .header-row { width:calc(100% - 38px); max-width:calc(100vw - 38px); min-width:0; gap:8px; }
+  .site-header .brand { flex:0 0 auto; }
+  .site-header .header-controls { min-width:0; gap:8px; margin-inline-start:auto; }
+  .site-header .language-control { gap:3px; }
+  .site-header .language-control button { min-width:30px; min-height:44px; }
+  .site-header .mobile-menu-toggle { flex:0 0 44px; width:44px; min-width:44px; height:44px; }
+  main#content > .v4-hero {
+    width:calc(100% - 38px); max-width:calc(100vw - 38px); min-width:0;
+    grid-template-columns:minmax(0,1fr); gap:24px;
+  }
+  .v4-hero .hero-photo-column {
+    width:min(100%,350px); max-width:100%; min-width:0;
+    padding-inline:0; margin:0 auto 5px;
+  }
+  .v4-hero .v46-portrait-stage { width:100%; max-width:100%; min-width:0; }
+  .v46-arch-caption { font-size:20px; letter-spacing:.01em; }
+  .v4-hero .hero-copy { width:100%; max-width:100%; min-width:0; }
+  .v4-hero .hero-description { max-width:100%; overflow-wrap:break-word; }
+  .v4-hero .v6-profession-line { font-size:clamp(10px,3cqw,15px); max-width:100%; }
+  .v4-hero .hero-photo-credit { margin-top:10px; padding-top:9px; }
+}
+@media(max-width:360px) {
+  .site-header .header-row { gap:5px; }
+  .site-header .header-controls { gap:5px; }
+  .site-header .brand { font-size:24px; }
+  .site-header .language-control button { min-width:28px; }
 }
