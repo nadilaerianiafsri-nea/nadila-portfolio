@@ -1513,27 +1513,50 @@ html:is(.v38-motion-paused,.v38-page-hidden) .v40-cap-pulse,html:is(.v38-motion-
   width:100%; height:auto; aspect-ratio:4 / 5; max-height:470px;
 }
 .v43-portrait-stage .hero-photo-frame > img { position:absolute; inset:0; display:block; }
+/* Revision 44: fade the ornament, not its text or the portrait. */
 .v43-portrait-seal {
   position:absolute; z-index:3; top:39%; inset-inline-end:0;
   width:var(--v43-seal-size); aspect-ratio:1;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   gap:clamp(7px,1vw,13px); padding:calc(var(--v43-seal-size) * .105);
-  border:1px solid var(--green); border-radius:50%;
-  background:var(--page); color:var(--green); transform:translateY(-50%);
-  pointer-events:none;
+  box-sizing:border-box; isolation:isolate;
+  border:0; border-radius:50%; background:transparent;
+  color:var(--green); transform:translateY(-50%); pointer-events:none;
 }
 .v43-portrait-seal::before {
-  content:''; position:absolute; inset:5px; border:1px solid currentColor;
-  border-radius:50%; opacity:.42; pointer-events:none;
+  content:''; position:absolute; inset:0; z-index:-1;
+  border:1px solid var(--green); border-radius:50%;
+  border-color:color-mix(in srgb,var(--green) 58%,transparent);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--page) 15%,transparent));
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.07) 20%,rgba(0,0,0,.34) 42%,rgba(0,0,0,.84) 66%,#000 100%);
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.07) 20%,rgba(0,0,0,.34) 42%,rgba(0,0,0,.84) 66%,#000 100%);
+  pointer-events:none;
 }
 .v43-portrait-seal::after {
-  content:''; position:absolute; top:100%; left:50%; width:1px; height:clamp(15px,2.5vw,32px);
-  background:linear-gradient(var(--coral),transparent); pointer-events:none;
+  content:''; position:absolute; inset:5px; z-index:-1;
+  border:1px solid var(--green); border-radius:50%;
+  border-color:color-mix(in srgb,var(--green) 38%,transparent);
+  border-bottom-color:transparent;
+  transform:rotate(-25deg);
+  -webkit-mask-image:linear-gradient(115deg,transparent 0%,rgba(0,0,0,.12) 24%,rgba(0,0,0,.5) 48%,#000 80%);
+  mask-image:linear-gradient(115deg,transparent 0%,rgba(0,0,0,.12) 24%,rgba(0,0,0,.5) 48%,#000 80%);
+  pointer-events:none;
 }
-.v43-seal-copy { display:grid; gap:2px; font-family:var(--sans); font-size:clamp(9px,1vw,12px); font-weight:600; line-height:1.35; letter-spacing:.09em; text-align:center; }
+.v43-seal-copy {
+  display:grid; gap:3px; font-family:var(--sans);
+  font-size:clamp(10px,1vw,12px); font-weight:400;
+  line-height:1.4; letter-spacing:.09em; text-align:center;
+  color:var(--green); opacity:1; z-index:1;
+}
 .v43-seal-copy > span { white-space:nowrap; }
-/* The small four-point accent is taken from the approved portrait mockup. */
-.v43-seal-spark { display:block; width:clamp(10px,1.3vw,17px); aspect-ratio:1; background:var(--coral); clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); }
+.v43-seal-copy::after {
+  content:''; position:absolute; top:100%; left:50%; width:1px;
+  height:clamp(15px,2.5vw,32px);
+  background:linear-gradient(color-mix(in srgb,var(--coral) 45%,transparent),transparent);
+  pointer-events:none;
+}
+/* Existing four-point accent, softened to match the faded outline. */
+.v43-seal-spark { display:block; width:clamp(10px,1.3vw,17px); aspect-ratio:1; background:var(--coral); opacity:.72; clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); }
 .v4-hero .hero-photo-credit { position:static; margin-top:14px; padding-top:10px; }
 @media(max-width:1180px) { .v4-hero .v43-portrait-stage .hero-photo-frame { max-height:430px; } }
 @media(max-width:900px) { .v4-hero .v43-portrait-stage .hero-photo-frame { max-height:365px; } }
@@ -1542,6 +1565,6 @@ html:is(.v38-motion-paused,.v38-page-hidden) .v40-cap-pulse,html:is(.v38-motion-
   .v4-hero .v43-portrait-stage { --v43-seal-size:clamp(88px,24vw,108px); padding-inline-end:calc(var(--v43-seal-size) * .80); }
   .v4-hero .v43-portrait-stage .hero-photo-frame { max-height:350px; }
   .v43-portrait-seal { top:42%; }
-  .v43-seal-copy { font-size:9px; letter-spacing:.04em; }
-  .v43-portrait-seal::before { inset:4px; }
+  .v43-seal-copy { font-size:10px; letter-spacing:.035em; }
+  .v43-portrait-seal::after { inset:4px; }
 }
