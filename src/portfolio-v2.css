@@ -1468,3 +1468,32 @@ html:is(.v38-motion-paused,.v38-page-hidden) .v40-cap-pulse,html:is(.v38-motion-
     #stack .v6-tool-tile::after,#workspace .v6-tool-tile::after { padding:1.5px; animation-duration:16s!important; }
   }
 }
+
+/* Revision 42: border beam on the portrait itself, not the rear arch. */
+@supports (mask-composite:exclude) {
+  .v4-hero .hero-photo-frame::after {
+    content:''; position:absolute; inset:0; z-index:2;
+    box-sizing:border-box; border-radius:inherit; padding:2.5px;
+    pointer-events:none; opacity:.88;
+    background:conic-gradient(from var(--v38-beam-angle),transparent 0deg 255deg,transparent 272deg,var(--green) 301deg,var(--paper) 321deg,var(--coral) 336deg,transparent 360deg);
+    mask:linear-gradient(var(--paper) 0 0) content-box,linear-gradient(var(--paper) 0 0);
+    mask-composite:exclude;
+    animation:v38-border-beam 8s linear infinite; animation-play-state:paused;
+    transition:opacity .25s ease;
+  }
+  html[data-theme="dark"] .v4-hero .hero-photo-frame::after {
+    background:conic-gradient(from var(--v38-beam-angle),transparent 0deg 255deg,transparent 272deg,var(--green) 301deg,var(--ink) 321deg,var(--coral) 336deg,transparent 360deg);
+  }
+  .v4-hero.v38-in-view .hero-photo-frame::after { animation-play-state:running; }
+  html[data-v4-intro="blank"] .v4-hero .hero-photo-frame::after { animation-play-state:paused; }
+  @media(hover:hover) and (pointer:fine) {
+    .v4-hero .hero-photo-frame:hover::after { opacity:1; }
+  }
+  @media(max-width:720px) {
+    .v4-hero .hero-photo-frame::after { padding:2px; animation-duration:12s; }
+  }
+  html:is(.v38-motion-paused,.v38-page-hidden) .v4-hero .hero-photo-frame::after { animation-play-state:paused!important; }
+  @media(prefers-reduced-motion:reduce) {
+    .v4-hero .hero-photo-frame::after { display:none; animation:none!important; transition:none!important; }
+  }
+}
