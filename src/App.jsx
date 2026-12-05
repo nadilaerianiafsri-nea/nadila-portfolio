@@ -387,7 +387,7 @@ function readTheme(){
 function useHeroEntrance(t,lang){
   const reduced=useMotionPreference();
   const [stage,setStage]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches||Boolean(window.location.hash&&window.location.hash!=='#top')?'done':'blank');
-  const [counts,setCounts]=useState([0,0,0,0,0,0]);
+  const [counts,setCounts]=useState([0,0,0,0,0]);
   const finished=useRef(stage==='done');
   const finish=useCallback(()=>{if(finished.current)return;finished.current=true;setStage('done');},[]);
   const initialLang=useRef(lang);
@@ -401,8 +401,8 @@ function useHeroEntrance(t,lang){
   useLayoutEffect(()=>{document.documentElement.dataset.v4Intro=stage;return ()=>{delete document.documentElement.dataset.v4Intro;};},[stage]);
   useEffect(()=>{
     if(finished.current||reduced||lang!==initialLang.current){finish();return;}
-    const values=[t.location,t.greeting,t.heroAccent,t.heroText,'Nadila Eriani Afsri',t.portraitSub];
-    const speeds=[21,48,82,36,22,22];
+    const values=[t.location,t.greeting,t.heroAccent,t.heroText,'Nadila Eriani Afsri'];
+    const speeds=[21,48,82,36,22];
     let timer=0,cancelled=false;
     const schedule=(fn,ms)=>{timer=window.setTimeout(()=>{if(!cancelled&&!finished.current)fn();},ms);};
     const type=(field,n)=>{
@@ -411,7 +411,7 @@ function useHeroEntrance(t,lang){
       if(n<values[field].length)schedule(()=>type(field,n+1),speeds[field]);
       else schedule(()=>type(field+1,0),100);
     };
-    setCounts([0,0,0,0,0,0]);setStage('blank');
+    setCounts([0,0,0,0,0]);setStage('blank');
     schedule(()=>{setStage('photo');schedule(()=>{setStage('text');type(0,0);},1900);},650);
     return ()=>{cancelled=true;window.clearTimeout(timer);};
   },[lang,reduced,t,finish]);
@@ -548,7 +548,7 @@ function HeroContacts({lang}){
 function Hero({t,lang,onContact,cvAvailable}){
   const intro=useHeroEntrance(t,lang);
   const done=intro.stage==='done';
-  return <section className="hero shell v4-hero" aria-labelledby="hero-heading"><AmbientDots/><div className="hero-copy"><p className="hero-location"><span className="v4-location-line" aria-hidden="true"/><TypedText text={t.location} count={intro.counts[0]} done={done}/></p><h1 id="hero-heading"><TypedText text={t.greeting} count={intro.counts[1]} done={done}/></h1><HeroProfession lang={lang} count={intro.counts[2]} done={done}/><p className="hero-description"><TypedText text={t.heroText} count={intro.counts[3]} done={done}/></p><div className={`hero-actions${done?' is-ready':''}`} inert={!done}><button type="button" className="primary-action" onClick={onContact}>{lang==='id'?'Hubungi saya':'Hire me'}<Arrow size={23}/></button>{cvAvailable?<a className="v6-cv-action" href={CV_URL} download>{t.cv}<DownloadMark/></a>:<a className="v6-cv-action" href="#work">{t.explore}<Arrow size={20}/></a>}<HeroContacts lang={lang}/></div></div><div className="hero-photo-column"><div className="v43-portrait-stage"><div className="hero-photo-frame"><img src={`${IMAGE_ROOT}profile.png`} alt={t.photoAlt} fetchPriority="high"/></div><div className="v43-portrait-seal" aria-hidden="true"><span className="v43-seal-copy"><span>{lang==='id'?'PENGEMBANG':'FULL-STACK'}</span><span>{lang==='id'?'FULL-STACK':'DEVELOPER'}</span></span><span className="v43-seal-spark"/></div></div><div className="hero-photo-credit"><strong><TypedText text="Nadila Eriani Afsri" count={intro.counts[4]} done={done}/></strong><span><TypedText text={t.portraitSub} count={intro.counts[5]} done={done}/></span></div></div></section>;
+  return <section className="hero shell v4-hero" aria-labelledby="hero-heading"><AmbientDots/><div className="hero-copy"><p className="hero-location"><span className="v4-location-line" aria-hidden="true"/><TypedText text={t.location} count={intro.counts[0]} done={done}/></p><h1 id="hero-heading"><TypedText text={t.greeting} count={intro.counts[1]} done={done}/></h1><HeroProfession lang={lang} count={intro.counts[2]} done={done}/><p className="hero-description"><TypedText text={t.heroText} count={intro.counts[3]} done={done}/></p><div className={`hero-actions${done?' is-ready':''}`} inert={!done}><button type="button" className="primary-action" onClick={onContact}>{lang==='id'?'Hubungi saya':'Hire me'}<Arrow size={23}/></button>{cvAvailable?<a className="v6-cv-action" href={CV_URL} download>{t.cv}<DownloadMark/></a>:<a className="v6-cv-action" href="#work">{t.explore}<Arrow size={20}/></a>}<HeroContacts lang={lang}/></div></div><div className="hero-photo-column"><div className="v46-portrait-stage"><svg className="v46-portrait-arches" viewBox="0 0 400 430" aria-hidden="true" focusable="false"><path className="v46-arch-back" d="M96 420V160a148 148 0 0 1 296 0v260Z"/><path className="v46-arch-front" d="M10 404V202a160 160 0 0 1 320 0v202Z"/><defs><path id="v46-portrait-curve" d="M196 44 A125 125 0 0 1 366 131"/></defs><text className="v46-arch-caption"><textPath href="#v46-portrait-curve" startOffset="50%" textAnchor="middle">Full-Stack Developer</textPath></text></svg><div className="hero-photo-frame"><img src={`${IMAGE_ROOT}profile.png`} alt={t.photoAlt} fetchPriority="high"/></div></div><div className="hero-photo-credit"><strong><TypedText text="Nadila Eriani Afsri" count={intro.counts[4]} done={done}/></strong></div></div></section>;
 }
 function DownloadMark(){return <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>;}
 const SERVICES=[

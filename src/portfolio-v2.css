@@ -1498,76 +1498,35 @@ html:is(.v38-motion-paused,.v38-page-hidden) .v40-cap-pulse,html:is(.v38-motion-
   }
 }
 
-/* Revision 43: editorial seal alongside the original portrait.
-   The rear arch is removed in JSX. Reserve room inside the hero column so
-   the circular ornament never introduces viewport overflow. */
+/* Revision 46: layered editorial portrait arches, inspired by the supplied
+   reference. The former circular seal is removed. All sizing is local to
+   the portrait; the existing photo border beam remains untouched. */
 .v4-hero .hero-photo-column { width:min(100%,515px); min-width:0; padding-bottom:0; }
-.v4-hero .v43-portrait-stage {
-  --v43-seal-size:clamp(100px,10vw,142px);
-  position:relative;
-  isolation:isolate;
-  min-width:0;
-  padding-inline-end:calc(var(--v43-seal-size) * .76);
+.v4-hero .v46-portrait-stage {
+  position:relative; isolation:isolate; width:100%; max-width:460px;
+  min-width:0; margin-inline:auto; aspect-ratio:400 / 430;
 }
-.v4-hero .v43-portrait-stage .hero-photo-frame {
-  width:100%; height:auto; aspect-ratio:4 / 5; max-height:470px;
+.v46-portrait-arches {
+  position:absolute; inset:0; z-index:0; width:100%; height:100%;
+  display:block; overflow:hidden; pointer-events:none;
 }
-.v43-portrait-stage .hero-photo-frame > img { position:absolute; inset:0; display:block; }
-/* Revision 45: overlay the portrait with a faint but continuous outer ring.
-   Only the outlines are masked; the text remains fully opaque. */
-.v43-portrait-seal {
-  position:absolute; z-index:3; top:39%; inset-inline-end:0;
-  width:var(--v43-seal-size); aspect-ratio:1;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:clamp(7px,1vw,13px); padding:calc(var(--v43-seal-size) * .105);
-  box-sizing:border-box; isolation:isolate;
-  border:0; border-radius:50%; background:transparent;
-  --v45-seal-fade:linear-gradient(90deg,rgba(0,0,0,.34) 0%,rgba(0,0,0,.34) 24%,rgba(0,0,0,.72) 32%,#000 44%);
-  color:var(--green); transform:translateY(-50%); pointer-events:none;
+.v46-arch-back { fill:var(--green); }
+.v46-arch-front { fill:color-mix(in srgb,var(--green) 58%,var(--ink)); }
+.v46-arch-caption {
+  fill:var(--v4-on-accent); font-family:var(--serif); font-size:22px;
+  font-weight:400; letter-spacing:.015em;
 }
-.v43-portrait-seal::before {
-  content:''; position:absolute; inset:0; z-index:-1;
-  border:1px solid var(--green); border-radius:50%;
-  border-color:color-mix(in srgb,var(--green) 58%,transparent);
-  background:transparent;
-  -webkit-mask-image:var(--v45-seal-fade);
-  mask-image:var(--v45-seal-fade);
-  pointer-events:none;
+html[data-theme="dark"] .v46-arch-front { fill:var(--soft); }
+.v4-hero .v46-portrait-stage .hero-photo-frame {
+  position:absolute; z-index:1; left:9.5%; top:15.813953%;
+  width:70.5%; height:81.976744%; max-height:none; aspect-ratio:4 / 5;
+  border-radius:50% 50% 10px 10px / 40% 40% 10px 10px;
 }
-.v43-portrait-seal::after {
-  content:''; position:absolute; inset:5px; z-index:-1;
-  border:1px solid var(--green); border-radius:50%;
-  border-color:color-mix(in srgb,var(--green) 38%,transparent);
-  border-bottom-color:transparent;
-  /* Keep the fade aligned to the photograph, not to a rotated ring. */
-  -webkit-mask-image:var(--v45-seal-fade);
-  mask-image:var(--v45-seal-fade);
-  pointer-events:none;
+.v46-portrait-stage .hero-photo-frame > img { position:absolute; inset:0; display:block; }
+.v4-hero .hero-photo-credit {
+  position:static; margin-top:14px; padding-top:10px;
+  margin-inline:auto; width:100%; max-width:460px;
 }
-.v43-seal-copy {
-  display:grid; gap:3px; font-family:var(--sans);
-  font-size:clamp(10px,1vw,12px); font-weight:400;
-  line-height:1.4; letter-spacing:.09em; text-align:center;
-  color:var(--ink); opacity:1; z-index:1;
-  padding-inline-start:8%;
-}
-.v43-seal-copy > span { white-space:nowrap; }
-.v43-seal-copy::after {
-  content:''; position:absolute; top:100%; left:50%; width:1px;
-  height:clamp(15px,2.5vw,32px);
-  background:linear-gradient(color-mix(in srgb,var(--coral) 45%,transparent),transparent);
-  pointer-events:none;
-}
-/* Remove the decorative star without changing the existing JSX. */
-.v43-seal-spark { display:none; }
-.v4-hero .hero-photo-credit { position:static; margin-top:14px; padding-top:10px; }
-@media(max-width:1180px) { .v4-hero .v43-portrait-stage .hero-photo-frame { max-height:430px; } }
-@media(max-width:900px) { .v4-hero .v43-portrait-stage .hero-photo-frame { max-height:365px; } }
 @media(max-width:720px) {
   .v4-hero .hero-photo-column { width:min(100%,375px); }
-  .v4-hero .v43-portrait-stage { --v43-seal-size:clamp(88px,24vw,108px); padding-inline-end:calc(var(--v43-seal-size) * .80); }
-  .v4-hero .v43-portrait-stage .hero-photo-frame { max-height:350px; }
-  .v43-portrait-seal { top:42%; --v45-seal-fade:linear-gradient(90deg,rgba(0,0,0,.34) 0%,rgba(0,0,0,.34) 20%,rgba(0,0,0,.72) 28%,#000 40%); }
-  .v43-seal-copy { font-size:10px; letter-spacing:.035em; }
-  .v43-portrait-seal::after { inset:4px; }
 }
