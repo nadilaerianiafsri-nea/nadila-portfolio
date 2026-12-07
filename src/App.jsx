@@ -30,11 +30,14 @@ const LINKEDIN = 'https://www.linkedin.com/in/nadila-eriani-afsri-a661a6403/';
 const GITHUB = 'https://github.com/NadilaEriani';
 const EMAIL = 'nadilaerianiafsri@gmail.com';
 const CONTACT_ENDPOINT = 'https://formspree.io/f/mvkaevye';
-// Public CV: keep the reviewed PDF at public/cv/nadila-cv.pdf.
-const CV_FILE = 'nadila-cv.pdf';
+// Public CVs: keep the approved language versions in public/cv/.
+const CV_FILES = {
+  en: 'Nadila_Eriani Afsri_Resume_EN.pdf',
+  id: 'nadila-cv.pdf',
+};
 const WHATSAPP_URL = ''; // Set to an approved https://wa.me/... link.
 const INSTAGRAM_URL = ''; // Set to an approved https://www.instagram.com/... link.
-const CV_URL = CV_FILE ? `${BASE}cv/${CV_FILE}` : null;
+const CV_URLS = Object.fromEntries(Object.entries(CV_FILES).map(([language,file])=>[language,`${BASE}cv/${encodeURIComponent(file)}`]));
 const SIBAPAK_ARTICLE = 'https://pcr.ac.id/artikel/read/hilirisasi-riset-kampus-pcr-dan-kanwil-kemenkum-riau-luncurkan-si-bapak-untuk-modernisasi-layanan-posbankum';
 const SCRATCH_ARTICLE = 'https://pcr.ac.id/artikel/read/pcr-lakukan-pelatihan-game-edukatif-scratch-untuk-siswa-sd-it-al-ittihad-pekanbaru';
 const bilingual = (en, id) => ({ en, id });
@@ -545,10 +548,10 @@ function GmailMark(){return <svg className="v2-tech-mark v6-gmail-mark" viewBox=
 function HeroContacts({lang}){
   return <div className="v6-hero-socials" aria-label={lang==='id'?'Kontak dan media sosial':'Contact and social profiles'}>{HERO_CONTACTS.filter(([, ,url])=>url).map(([id,label,url])=><a className={`v6-social v6-social--${id}`} key={id} href={url} aria-label={label} title={label} {...(id==='gmail'?{}:{target:'_blank',rel:'noopener noreferrer'})}>{id==='linkedin'?<ContactMark type="linkedin"/>:id==='gmail'?<GmailMark/>:<TechnologyMark name={label}/>}</a>)}</div>;
 }
-function Hero({t,lang,onContact,cvAvailable}){
+function Hero({t,lang,onContact,cvAvailable,cvUrl}){
   const intro=useHeroEntrance(t,lang);
   const done=intro.stage==='done';
-  return <section className="hero shell v4-hero" aria-labelledby="hero-heading"><AmbientDots/><div className="hero-copy"><p className="hero-location"><span className="v4-location-line" aria-hidden="true"/><TypedText text={t.location} count={intro.counts[0]} done={done}/></p><h1 id="hero-heading"><TypedText text={t.greeting} count={intro.counts[1]} done={done}/></h1><HeroProfession lang={lang} count={intro.counts[2]} done={done}/><p className="hero-description"><TypedText text={t.heroText} count={intro.counts[3]} done={done}/></p><div className={`hero-actions${done?' is-ready':''}`} inert={!done}><button type="button" className="primary-action" onClick={onContact}>{lang==='id'?'Hubungi saya':'Hire me'}<Arrow size={23}/></button>{cvAvailable?<a className="v6-cv-action" href={CV_URL} download>{t.cv}<DownloadMark/></a>:<a className="v6-cv-action" href="#work">{t.explore}<Arrow size={20}/></a>}<HeroContacts lang={lang}/></div></div><div className="hero-photo-column"><div className="v46-portrait-stage"><svg className="v46-portrait-arches" viewBox="0 0 400 430" aria-hidden="true" focusable="false"><path className="v46-arch-back" d="M80 420V168a156 156 0 0 1 312 0v252Z"/><path className="v46-arch-front" d="M10 404V214a160 160 0 0 1 320 0v190Z"/><defs><path id="v46-portrait-curve" d="M141.25 73.25 A134 134 0 0 1 365.43 133.32"/></defs><text className="v46-arch-caption"><textPath href="#v46-portrait-curve" startOffset="50%" textAnchor="middle">Full-Stack Developer</textPath></text></svg><div className="hero-photo-frame"><img src={`${IMAGE_ROOT}profile.png`} alt={t.photoAlt} fetchPriority="high"/></div></div><div className="hero-photo-credit"><strong><TypedText text="Nadila Eriani Afsri" count={intro.counts[4]} done={done}/></strong></div></div></section>;
+  return <section className="hero shell v4-hero" aria-labelledby="hero-heading"><AmbientDots/><div className="hero-copy"><p className="hero-location"><span className="v4-location-line" aria-hidden="true"/><TypedText text={t.location} count={intro.counts[0]} done={done}/></p><h1 id="hero-heading"><TypedText text={t.greeting} count={intro.counts[1]} done={done}/></h1><HeroProfession lang={lang} count={intro.counts[2]} done={done}/><p className="hero-description"><TypedText text={t.heroText} count={intro.counts[3]} done={done}/></p><div className={`hero-actions${done?' is-ready':''}`} inert={!done}><button type="button" className="primary-action" onClick={onContact}>{lang==='id'?'Hubungi saya':'Hire me'}<Arrow size={23}/></button>{cvAvailable?<a className="v6-cv-action" href={cvUrl} download>{t.cv}<DownloadMark/></a>:<a className="v6-cv-action" href="#work">{t.explore}<Arrow size={20}/></a>}<HeroContacts lang={lang}/></div></div><div className="hero-photo-column"><div className="v46-portrait-stage"><svg className="v46-portrait-arches" viewBox="0 0 400 430" aria-hidden="true" focusable="false"><path className="v46-arch-back" d="M80 420V168a156 156 0 0 1 312 0v252Z"/><path className="v46-arch-front" d="M10 404V214a160 160 0 0 1 320 0v190Z"/><defs><path id="v46-portrait-curve" d="M141.25 73.25 A134 134 0 0 1 365.43 133.32"/></defs><text className="v46-arch-caption"><textPath href="#v46-portrait-curve" startOffset="50%" textAnchor="middle">Full-Stack Developer</textPath></text></svg><div className="hero-photo-frame"><img src={`${IMAGE_ROOT}profile.png`} alt={t.photoAlt} fetchPriority="high"/></div></div><div className="hero-photo-credit"><strong><TypedText text="Nadila Eriani Afsri" count={intro.counts[4]} done={done}/></strong></div></div></section>;
 }
 function DownloadMark(){return <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>;}
 const SERVICES=[
@@ -1086,13 +1089,19 @@ export default function App(){
   const [lang,setLang]=useState(readLanguage);
   const [theme,setTheme]=useState(readTheme);
   const [contactOpen,setContactOpen]=useState(false);
-  const [cvAvailable,setCvAvailable]=useState(false);
+  const [cvAvailability,setCvAvailability]=useState({en:false,id:false});
+  const cvUrl=CV_URLS[lang];
+  const cvAvailable=Boolean(cvAvailability[lang]);
   useEffect(()=>{
-    if(!CV_URL)return;
     const controller=new AbortController();
-    fetch(CV_URL,{method:'HEAD',signal:controller.signal}).then(response=>{
-      if(!controller.signal.aborted)setCvAvailable(response.ok&&/application\/pdf/i.test(response.headers.get('content-type')||''));
-    }).catch(()=>{});
+    Object.entries(CV_URLS).forEach(([language,url])=>{
+      fetch(url,{method:'HEAD',signal:controller.signal}).then(response=>{
+        if(!controller.signal.aborted){
+          const available=response.ok&&/application\/pdf/i.test(response.headers.get('content-type')||'');
+          setCvAvailability(current=>({...current,[language]:available}));
+        }
+      }).catch(()=>{});
+    });
     return ()=>controller.abort();
   },[]);
   const closeContact=useCallback(()=>setContactOpen(false),[]);
@@ -1139,7 +1148,7 @@ export default function App(){
     <div className="v3-scroll-progress" ref={progressRef} aria-hidden="true"/><a className="skip-link" href="#content">{t.skip}</a>
     <header className="site-header" id="top"><div className="shell header-row"><a href="#top" className="brand" onClick={()=>setMenuOpen(false)} aria-label={t.homeLabel}>nadila<span>.</span></a><nav id="main-navigation" ref={navRef} className={`main-nav${menuOpen?' main-nav--open':''}`} aria-label={t.navigationLabel}>{navLinks.map(([href,label])=><a href={href} key={href} aria-current={active===href.slice(1)?'location':undefined} onClick={()=>setMenuOpen(false)}>{label}</a>)}<a className="mobile-contact" href="#contact" onClick={()=>setMenuOpen(false)}>{t.nav.contact}</a></nav><div className="header-controls"><div className="language-control" role="group" aria-label={t.languageLabel}><button type="button" className={lang==='en'?'current':''} onClick={()=>setLang('en')} aria-pressed={lang==='en'}>EN</button><span aria-hidden="true">/</span><button type="button" className={lang==='id'?'current':''} onClick={()=>setLang('id')} aria-pressed={lang==='id'}>ID</button></div><button className="v4-theme-toggle" type="button" onClick={()=>setTheme(v=>v==='dark'?'light':'dark')} aria-pressed={theme==='dark'} aria-label={lang==='id'?'Mode gelap':'Dark mode'} title={lang==='id'?(theme==='dark'?'Tema terang':'Tema gelap'):(theme==='dark'?'Light mode':'Dark mode')}><InterfaceIcon kind={theme==='dark'?'sun':'moon'}/></button><a className="header-contact" href="#contact">{t.contactButton}<Arrow diagonal size={14}/></a><button ref={menuToggleRef} className="mobile-menu-toggle" type="button" aria-controls="main-navigation" aria-expanded={menuOpen} aria-label={menuOpen?t.menuClose:t.menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?'×':<><span/><span/></>}</button></div></div></header>
     <main id="content">
-      <Hero t={t} lang={lang} onContact={()=>setContactOpen(true)} cvAvailable={cvAvailable}/>
+      <Hero t={t} lang={lang} onContact={()=>setContactOpen(true)} cvAvailable={cvAvailable} cvUrl={cvUrl}/>
       <WhatIDo lang={lang}/>
       <section className="work-section v5-work" id="work" aria-labelledby="work-title"><AmbientDots/><div className="shell"><div className="section-heading work-heading"><div><SectionMark>{t.workEyebrow}</SectionMark><SectionTitle id="work-title" text={lang==='id'?'Jelajahi ':'Explore my '} accent={lang==='id'?'karyaku.':'work.'}/></div><p>{t.workIntro}</p></div><WorkFilters filter={filter} setFilter={setFilter} lang={lang}/><div className="v31-work-reveal"><WorkShowcaseTransition filter={filter} t={t} lang={lang} onPreview={setPreview}/></div></div></section>
       <section className="about-section shell section-padding" id="about" aria-labelledby="about-title"><AmbientDots/><div className="about-heading"><SectionMark>{t.aboutEyebrow}</SectionMark><SectionTitle id="about-title" text={t.aboutTitleA} accent={t.aboutTitleB} lineBreak/><ConnectedCapabilities lang={lang}/></div><div className="about-text"><p className="about-lead">{t.aboutP1}</p><p>{t.aboutP2}</p><div className="about-principles"><span>{t.aboutSideTitle}</span>{t.aboutFocus.map((item,i)=><div key={i}><b>0{i+1}</b><span>{item}</span><Arrow diagonal size={14}/></div>)}</div></div></section>
@@ -1150,7 +1159,7 @@ export default function App(){
       <EvidenceSection id="achievements" mark={t.rightsEyebrow} title={t.rightsTitle} items={RIGHTS} t={t} lang={lang} onPreview={setPreview} rights/>
       <EvidenceSection id="awards" mark={t.awardsEyebrow} title={t.awardsTitle} items={AWARDS} t={t} lang={lang} onPreview={setPreview}/>
       <EvidenceSection id="community" mark={t.communityEyebrow} title={t.communityTitle} items={COMMUNITY} t={t} lang={lang} onPreview={setPreview} community/>
-      <section className="contact-section" id="contact" aria-labelledby="contact-title"><AmbientDots/><div className="shell contact-layout"><div><SectionMark>{t.contactEyebrow}</SectionMark><h2 id="contact-title">{t.contactA}<br/><em>{t.contactB}</em></h2><p className="v4-contact-intro">{t.contactText}</p><button type="button" className="primary-action v4-contact-cta" onClick={()=>setContactOpen(true)}>{lang==='id'?'Kirim pesan':'Send me a message'}<InterfaceIcon kind="message"/></button></div><div className="contact-right"><External href={LINKEDIN} className="contact-big-link v2-contact-link"><span className="v2-contact-label"><ContactMark type="linkedin"/><span>{t.contactLink}</span></span></External><External href={GITHUB} className="contact-big-link v2-contact-link"><span className="v2-contact-label"><ContactMark type="github"/><span>GitHub</span></span></External><a href={`mailto:${EMAIL}`} className="contact-big-link v2-email v2-contact-link"><span className="v2-contact-label"><ContactMark type="email"/><span>{EMAIL}</span></span><Arrow diagonal size={22}/></a>{cvAvailable && <a className="contact-big-link" href={CV_URL} download>{t.cv}<Arrow diagonal size={22}/></a>}</div></div></section>
+      <section className="contact-section" id="contact" aria-labelledby="contact-title"><AmbientDots/><div className="shell contact-layout"><div><SectionMark>{t.contactEyebrow}</SectionMark><h2 id="contact-title">{t.contactA}<br/><em>{t.contactB}</em></h2><p className="v4-contact-intro">{t.contactText}</p><button type="button" className="primary-action v4-contact-cta" onClick={()=>setContactOpen(true)}>{lang==='id'?'Kirim pesan':'Send me a message'}<InterfaceIcon kind="message"/></button></div><div className="contact-right"><External href={LINKEDIN} className="contact-big-link v2-contact-link"><span className="v2-contact-label"><ContactMark type="linkedin"/><span>{t.contactLink}</span></span></External><External href={GITHUB} className="contact-big-link v2-contact-link"><span className="v2-contact-label"><ContactMark type="github"/><span>GitHub</span></span></External><a href={`mailto:${EMAIL}`} className="contact-big-link v2-email v2-contact-link"><span className="v2-contact-label"><ContactMark type="email"/><span>{EMAIL}</span></span><Arrow diagonal size={22}/></a>{cvAvailable && <a className="contact-big-link" href={cvUrl} download>{t.cv}<Arrow diagonal size={22}/></a>}</div></div></section>
     </main><footer className="footer shell"><span>© {new Date().getFullYear()} Nadila Eriani Afsri</span><span>{t.footerNote}</span><DecorativeMotionControl lang={lang}/><a href="#top">{t.backTop}<Arrow diagonal size={13}/></a></footer>
     {contactOpen && <ContactSheet lang={lang} onClose={closeContact}/>}
     {preview && (preview.document?<DocumentLightbox key={preview.image} preview={preview} t={t} lang={lang} onClose={closePreview}/>:<ImagePreview key={preview.image} preview={preview} t={t} lang={lang} onClose={closePreview}/>)}
